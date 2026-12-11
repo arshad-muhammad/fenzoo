@@ -1,0 +1,17 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bg_tree-lamp-alt" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCFBF9"/>
+      <stop offset="55%" stop-color="#F6EFEF"/>
+      <stop offset="100%" stop-color="#ECD9DC"/>
+    </linearGradient>
+    <radialGradient id="glow_tree-lamp-alt" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#6D0D1D" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#6D0D1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg_tree-lamp-alt)"/>
+  <rect width="800" height="1000" fill="url(#glow_tree-lamp-alt)"/>
+  <rect x="44" y="44" width="712" height="912" rx="28" stroke="#6D0D1D" stroke-opacity="0.14" stroke-width="1.5"/>
+  <rect x="120" y="160" width="560" height="580" rx="34" fill="#1B0A0D"/><circle cx="400" cy="430" r="215" fill="#F5CA69" fill-opacity="0.16"/><circle cx="400" cy="430" r="150" fill="#FFE49E" fill-opacity="0.22"/><path d="M400 285 L414 328 L460 328 L423 354 L437 398 L400 371 L363 398 L377 354 L340 328 L386 328 Z" fill="#FFE9A8"/><circle cx="290" cy="350" r="10" fill="#FFE9A8" fill-opacity="0.8"/><circle cx="515" cy="365" r="12" fill="#FFE9A8" fill-opacity="0.8"/><circle cx="320" cy="530" r="9" fill="#FFE9A8" fill-opacity="0.7"/><circle cx="485" cy="510" r="11" fill="#FFE9A8" fill-opacity="0.75"/><text x="400" y="665" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#FFE9A8" letter-spacing="4">WARM LED STARLIGHT PROJECTION</text><text x="400" y="830" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#6D0D1D" letter-spacing="3">SWAPPABLE HOLIDAY SLIDES</text>
+</svg>

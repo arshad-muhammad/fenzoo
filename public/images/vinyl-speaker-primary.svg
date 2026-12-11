@@ -1,0 +1,17 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bg_vinyl-speaker-primary" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCFBF9"/>
+      <stop offset="55%" stop-color="#F6EFEF"/>
+      <stop offset="100%" stop-color="#ECD9DC"/>
+    </linearGradient>
+    <radialGradient id="glow_vinyl-speaker-primary" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#6D0D1D" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#6D0D1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg_vinyl-speaker-primary)"/>
+  <rect width="800" height="1000" fill="url(#glow_vinyl-speaker-primary)"/>
+  <rect x="44" y="44" width="712" height="912" rx="28" stroke="#6D0D1D" stroke-opacity="0.14" stroke-width="1.5"/>
+  <ellipse cx="400" cy="705" rx="220" ry="26" fill="#19090C" fill-opacity="0.12"/><rect x="190" y="190" width="420" height="475" rx="28" fill="#FFFFFF" fill-opacity="0.92" stroke="#D8C4C6" stroke-width="4"/><rect x="218" y="238" width="182" height="182" rx="10" fill="#F6D54A"/><rect x="400" y="238" width="182" height="182" rx="10" fill="#A5D8F3"/><rect x="218" y="420" width="182" height="182" rx="10" fill="#F2EAEC"/><rect x="400" y="420" width="182" height="182" rx="10" fill="#2A272A"/><circle cx="400" cy="405" r="142" fill="#FFFFFF"/><circle cx="400" cy="405" r="130" fill="#141316"/><circle cx="400" cy="405" r="110" stroke="#343238" stroke-width="2"/><circle cx="400" cy="405" r="88" stroke="#2D2B31" stroke-width="2"/><circle cx="400" cy="405" r="68" stroke="#343238" stroke-width="2"/><circle cx="400" cy="405" r="48" fill="#1D1C20" stroke="#4D4B52" stroke-width="2"/><circle cx="400" cy="405" r="16" fill="#E9E5E6"/><circle cx="210" cy="210" r="8" fill="#B5A6A8"/><circle cx="590" cy="210" r="8" fill="#B5A6A8"/><circle cx="210" cy="645" r="8" fill="#B5A6A8"/><circle cx="590" cy="645" r="8" fill="#B5A6A8"/><circle cx="335" cy="634" r="10" fill="#19090C"/><circle cx="400" cy="634" r="12" fill="#6D0D1D"/><circle cx="465" cy="634" r="10" fill="#19090C"/><circle cx="170" cy="765" r="36" fill="#18171B"/><circle cx="170" cy="765" r="15" fill="#7D3FD6"/><circle cx="255" cy="795" r="36" fill="#18171B"/><circle cx="255" cy="795" r="15" fill="#F2BD2E"/><circle cx="345" cy="775" r="36" fill="#18171B"/><circle cx="345" cy="775" r="15" fill="#2E9D5B"/><circle cx="445" cy="805" r="36" fill="#18171B"/><circle cx="445" cy="805" r="15" fill="#D93232"/><circle cx="540" cy="775" r="36" fill="#18171B"/><circle cx="540" cy="775" r="15" fill="#2664D8"/><circle cx="628" cy="765" r="36" fill="#18171B"/><circle cx="628" cy="765" r="15" fill="#F27229"/><text x="400" y="220" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#6E565A" letter-spacing="3">ROTATING NFC VINYL SPEAKER</text>
+</svg>

@@ -1,0 +1,17 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bg_duo-bundle-primary" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCFBF9"/>
+      <stop offset="55%" stop-color="#F6EFEF"/>
+      <stop offset="100%" stop-color="#ECD9DC"/>
+    </linearGradient>
+    <radialGradient id="glow_duo-bundle-primary" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#6D0D1D" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#6D0D1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg_duo-bundle-primary)"/>
+  <rect width="800" height="1000" fill="url(#glow_duo-bundle-primary)"/>
+  <rect x="44" y="44" width="712" height="912" rx="28" stroke="#6D0D1D" stroke-opacity="0.14" stroke-width="1.5"/>
+  <rect x="130" y="300" width="270" height="310" rx="22" fill="#FFFFFF" stroke="#D8C4C6" stroke-width="3"/><circle cx="265" cy="445" r="88" fill="#161518"/><circle cx="265" cy="445" r="32" fill="#9A1628"/><circle cx="265" cy="445" r="10" fill="#FFFFFF"/><path d="M510 560 C550 560 570 500 540 460 C520 430 535 390 535 360" stroke="#2D5F33" stroke-width="28" stroke-linecap="round"/><path d="M535 190 L615 315 L585 315 L635 385 H435 L485 315 L455 315 Z" fill="#2A5B30"/><circle cx="535" cy="310" r="42" fill="#FFE8A3" fill-opacity="0.55"/><circle cx="515" cy="345" r="8" fill="#D12626"/><circle cx="565" cy="355" r="8" fill="#D12626"/><text x="400" y="755" text-anchor="middle" font-family="Georgia,serif" font-size="24" fill="#6D0D1D" letter-spacing="3">VINYL + TREE LAMP DUO</text><text x="400" y="795" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#6E565A" letter-spacing="4">SAVE 52% HOLIDAY BUNDLE</text>
+</svg>

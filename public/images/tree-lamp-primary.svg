@@ -1,0 +1,17 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bg_tree-lamp-primary" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCFBF9"/>
+      <stop offset="55%" stop-color="#F6EFEF"/>
+      <stop offset="100%" stop-color="#ECD9DC"/>
+    </linearGradient>
+    <radialGradient id="glow_tree-lamp-primary" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#6D0D1D" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#6D0D1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg_tree-lamp-primary)"/>
+  <rect width="800" height="1000" fill="url(#glow_tree-lamp-primary)"/>
+  <rect x="44" y="44" width="712" height="912" rx="28" stroke="#6D0D1D" stroke-opacity="0.14" stroke-width="1.5"/>
+  <ellipse cx="400" cy="790" rx="190" ry="24" fill="#19090C" fill-opacity="0.1"/><path d="M235 725 H380 C495 725 535 645 485 565 C445 505 330 535 345 615 C360 685 450 675 435 580 C425 520 400 490 400 455" stroke="#2D5F33" stroke-width="46" stroke-linecap="round"/><path d="M235 725 H380 C495 725 535 645 485 565 C445 505 330 535 345 615 C360 685 450 675 435 580 C425 520 400 490 400 455" stroke="#3E7A44" stroke-width="24" stroke-linecap="round"/><rect x="172" y="704" width="54" height="42" rx="4" fill="#D8DCDF" stroke="#9AA3A8" stroke-width="2"/><rect x="184" y="714" width="12" height="8" fill="#8B9499"/><rect x="184" y="728" width="12" height="8" fill="#8B9499"/><path d="M400 185 L495 315 L458 315 L522 405 L480 405 L542 480 H258 L320 405 L278 405 L342 315 L305 315 Z" fill="#2A5B30"/><ellipse cx="400" cy="185" rx="34" ry="12" fill="#192A1B" stroke="#E0C370" stroke-width="3"/><circle cx="400" cy="185" r="22" fill="#FFE79E" fill-opacity="0.72"/><circle cx="400" cy="335" r="64" fill="#FFE8A3" fill-opacity="0.45"/><circle cx="370" cy="295" r="10" fill="#D12626"/><circle cx="445" cy="365" r="12" fill="#D12626"/><circle cx="342" cy="410" r="11" fill="#D12626"/><circle cx="472" cy="448" r="12" fill="#D12626"/><circle cx="308" cy="454" r="10" fill="#D12626"/><circle cx="410" cy="350" r="7" fill="#FFF7D6"/><circle cx="380" cy="385" r="6" fill="#FFF7D6"/><circle cx="425" cy="415" r="6" fill="#FFF7D6"/><text x="400" y="855" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#6D0D1D" letter-spacing="3">TREE PROJECTION LAMP</text>
+</svg>
