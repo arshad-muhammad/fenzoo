@@ -1,209 +1,234 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import { Hero3DStage, type HeroModelMode } from "@/components/sections/Hero3DStage";
-import { useStore } from "@/context/StoreContext";
-import { messages } from "@/lib/theme-config";
-import type { Product } from "@/lib/types";
+import { useEffect, useRef, useState } from "react";
+import { Hero3DStage } from "@/components/sections/Hero3DStage";
+import { NFC_DISC_SONGS, nfcSongEngine } from "@/lib/nfc-songs";
 
-interface ChristmasHeroProps {
-  leadProduct: Product | null;
-  secondaryProduct: Product | null;
-}
+export function ChristmasHero() {
+  const [activeDiscIdx, setActiveDiscIdx] = useState(8); // Starts in Ivory porcelain (#FCFBF9)
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [dropSeq, setDropSeq] = useState(0);
 
-export function ChristmasHero({ leadProduct, secondaryProduct }: ChristmasHeroProps) {
-  const { addToCart, formatMoney } = useStore();
-  const [mode, setMode] = useState<HeroModelMode>("vinyl");
-  const [adding, setAdding] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const playerWrapRef = useRef<HTMLDivElement>(null);
+  const flyingLayerRef = useRef<HTMLDivElement>(null);
+  const dropTimerRef = useRef<number | null>(null);
 
-  const activeProduct =
-    mode === "lamp" && secondaryProduct ? secondaryProduct : leadProduct;
-  const activeVariant =
-    activeProduct?.variants.find((v) => v.available) ??
-    activeProduct?.variants[0] ??
-    null;
-  const onSale = Boolean(
-    activeProduct?.compareAtPrice &&
-      activeProduct.compareAtPrice > activeProduct.price
-  );
+  const currentDisc = NFC_DISC_SONGS[activeDiscIdx];
 
-  const handleQuickAdd = async () => {
-    if (!activeProduct || !activeVariant || !activeProduct.available) return;
-    setAdding(true);
-    try {
-      await addToCart({
-        variantId: activeVariant.id,
-        quantity: 1,
-        product: {
-          id: activeProduct.id,
-          handle: activeProduct.handle,
-          title: activeProduct.title,
-          variantTitle:
-            activeVariant.title === "Default Title" ? "" : activeVariant.title,
-          price: activeVariant.price,
-          image: activeProduct.featuredMedia?.url ?? null,
-        },
-      });
-    } finally {
-      setAdding(false);
+  useEffect(() => {
+    return () => {
+      if (dropTimerRef.current !== null) {
+        window.clearTimeout(dropTimerRef.current);
+      }
+      nfcSongEngine.stop();
+    };
+  }, []);
+
+  const handleDiscClick = (idx: number, buttonEl: HTMLButtonElement) => {
+    const song = NFC_DISC_SONGS[idx];
+
+    // If clicking the currently playing disc, toggle pause/play
+    if (idx === activeDiscIdx && isPlaying) {
+      nfcSongEngine.stop();
+      setIsPlaying(false);
+      return;
+    }
+
+    // Start music immediately inside user click gesture
+    nfcSongEngine.playDiscDropAndSong(song);
+    setIsPlaying(true);
+
+    // Animate a vinyl disc flying from the clicked disc position to the 3D player center
+    const heroEl = heroRef.current;
+    const playerEl = playerWrapRef.current;
+    const flyingLayer = flyingLayerRef.current;
+
+    if (heroEl && playerEl && flyingLayer) {
+      const heroRect = heroEl.getBoundingClientRect();
+      const btnRect = buttonEl.getBoundingClientRect();
+      const playerRect = playerEl.getBoundingClientRect();
+
+      const startX = btnRect.left - heroRect.left + btnRect.width / 2;
+      const startY = btnRect.top - heroRect.top + btnRect.height / 2;
+      const endX = playerRect.left - heroRect.left + playerRect.width / 2;
+      const endY = playerRect.top - heroRect.top + playerRect.height * 0.48;
+
+      const discEl = document.createElement("div");
+      discEl.style.position = "absolute";
+      discEl.style.left = "0px";
+      discEl.style.top = "0px";
+      discEl.style.width = "64px";
+      discEl.style.height = "64px";
+      discEl.style.borderRadius = "9999px";
+      discEl.style.background =
+        "radial-gradient(circle, #2a282e 0%, #141317 65%, #0a090c 100%)";
+      discEl.style.boxShadow = `0 18px 40px rgba(0,0,0,0.35), 0 0 24px ${song.glow}`;
+      discEl.style.display = "grid";
+      discEl.style.placeItems = "center";
+      discEl.style.pointerEvents = "none";
+      discEl.style.zIndex = "30";
+
+      const labelEl = document.createElement("div");
+      labelEl.style.width = "26px";
+      labelEl.style.height = "26px";
+      labelEl.style.borderRadius = "9999px";
+      labelEl.style.backgroundColor = song.color;
+      labelEl.style.border = "2px solid rgba(255,255,255,0.65)";
+      discEl.appendChild(labelEl);
+
+      flyingLayer.appendChild(discEl);
+
+      const anim = discEl.animate(
+        [
+          {
+            transform: `translate(${startX - 32}px, ${startY - 32}px) scale(0.95) rotate(0deg)`,
+            opacity: 1,
+          },
+          {
+            transform: `translate(${(startX + endX) * 0.5 - 32}px, ${
+              Math.min(startY, endY) - 85
+            }px) scale(1.65) rotate(210deg)`,
+            opacity: 1,
+            offset: 0.48,
+          },
+          {
+            transform: `translate(${endX - 32}px, ${endY - 32}px) scale(2.25) rotate(420deg)`,
+            opacity: 0.15,
+          },
+        ],
+        {
+          duration: 620,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards",
+        }
+      );
+
+      anim.onfinish = () => {
+        discEl.remove();
+      };
+    }
+
+    if (dropTimerRef.current !== null) {
+      window.clearTimeout(dropTimerRef.current);
+    }
+
+    // Swap hero background color & drop disc onto 3D spindle right as it lands
+    dropTimerRef.current = window.setTimeout(() => {
+      setActiveDiscIdx(idx);
+      setDropSeq((s) => s + 1);
+    }, 340);
+  };
+
+  const togglePlayPause = () => {
+    if (isPlaying) {
+      nfcSongEngine.stop();
+      setIsPlaying(false);
+    } else {
+      nfcSongEngine.playDiscDropAndSong(currentDisc);
+      setIsPlaying(true);
+      setDropSeq((s) => s + 1);
     }
   };
 
   return (
-    <section className="store-hero" data-editorial-hero>
-      <div className="fenzo-container grid grid-cols-[1.02fr_0.98fr] max-lg:grid-cols-1 items-center gap-[clamp(2rem,4.5vw,4rem)]">
-        {/* Left Conversion Copy */}
-        <div className="grid gap-[1.25rem] justify-items-start">
-          <div
-            className="hero-rise inline-flex items-center gap-[0.65rem] px-[0.95rem] py-[0.44rem] rounded-full bg-white/85 border border-[var(--color-border)] backdrop-blur-[12px] text-[0.78rem] font-semibold text-[var(--color-ink)]"
-            style={{ "--rise-delay": "40ms" } as React.CSSProperties}
-          >
-            <span className="text-[var(--color-primary)] tracking-[0.08em]" aria-hidden="true">
-              &#9733;&#9733;&#9733;&#9733;&#9733;
-            </span>
-            <span>{messages.hero.proofText}</span>
-          </div>
+    <section
+      ref={heroRef}
+      className="relative min-h-[100dvh] w-full overflow-hidden flex items-center justify-center pt-20 pb-10 transition-[background-color] duration-700 ease-out"
+      style={{ backgroundColor: currentDisc.baseHex }}
+    >
+      {/* Soft ambient radial depth over the transitioning color */}
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-700"
+        style={{
+          background: `radial-gradient(circle at 50% 48%, ${currentDisc.glow}38 0%, transparent 52%, rgba(16, 6, 9, 0.26) 100%)`,
+        }}
+      />
 
-          <h1 className="grid gap-[0.02em]">
-            <span className="block overflow-hidden pb-[0.06em]">
-              <span
-                className="store-hero__word"
-                style={{ "--w-delay": "90ms" } as React.CSSProperties}
-              >
-                {messages.hero.headingLead}
-              </span>
-            </span>
-            <span className="block overflow-hidden pb-[0.06em]">
-              <span
-                className="store-hero__word text-[var(--color-primary)]"
-                style={{ "--w-delay": "180ms" } as React.CSSProperties}
-              >
-                {messages.hero.headingAccent}
-              </span>
-            </span>
-          </h1>
+      {/* Seamless blend into the next section */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none z-[5]"
+        style={{
+          background: "linear-gradient(to bottom, transparent, var(--color-bg))",
+        }}
+      />
 
-          <p
-            className="hero-rise text-[var(--color-ink-muted)] text-[clamp(1rem,1.25vw,1.1rem)] max-w-[44ch]"
-            style={{ "--rise-delay": "240ms" } as React.CSSProperties}
-          >
-            {messages.hero.subheading}
-          </p>
+      {/* Flying Disc Animation Layer */}
+      <div
+        ref={flyingLayerRef}
+        className="absolute inset-0 pointer-events-none overflow-hidden z-30"
+        aria-hidden="true"
+      />
 
-          {/* Active Spotlight Buy Dock */}
-          {activeProduct && (
-            <div
-              className="hero-rise w-full max-w-[520px] flex flex-wrap items-center justify-between gap-4 p-4 rounded-[20px] bg-white/88 backdrop-blur-xl border border-[var(--color-border)] shadow-[0_14px_34px_rgba(109,13,29,0.08)]"
-              style={{ "--rise-delay": "280ms" } as React.CSSProperties}
-            >
-              <div className="grid gap-0.5">
-                <span className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-primary)]">
-                  {mode === "vinyl"
-                    ? "Drop 01 · Rotating Vinyl Player"
-                    : "Drop 02 · Warm LED Projector"}
-                </span>
-                <Link
-                  href={`/products/${activeProduct.handle}`}
-                  className="font-semibold text-[0.98rem] text-[var(--color-ink)] hover:text-[var(--color-primary)]"
-                >
-                  {activeProduct.title}
-                </Link>
-                <div className="flex items-baseline gap-2 text-[0.96rem] font-bold text-[var(--color-primary)]">
-                  <span>{formatMoney(activeProduct.price)}</span>
-                  {onSale && activeProduct.compareAtPrice && (
-                    <>
-                      <s className="text-[var(--color-ink-muted)] font-normal text-[0.82rem]">
-                        {formatMoney(activeProduct.compareAtPrice)}
-                      </s>
-                      <span className="px-2 py-0.5 rounded-full text-[0.66rem] font-semibold bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-                        {mode === "vinyl" ? "-50% OFF" : "-38% OFF"}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
+      {/* Centered 3D Music Player */}
+      <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-[660px] px-4">
+        <div
+          ref={playerWrapRef}
+          className="w-full aspect-square max-h-[72dvh] flex items-center justify-center"
+        >
+          <Hero3DStage
+            activeDiscIdx={activeDiscIdx}
+            isPlaying={isPlaying}
+            dropSeq={dropSeq}
+          />
+        </div>
 
-              {activeProduct.available && activeVariant && (
-                <button
-                  type="button"
-                  disabled={adding}
-                  onClick={() => void handleQuickAdd()}
-                  className="btn btn--primary !px-5 !py-[0.72rem] whitespace-nowrap"
-                >
-                  {adding ? messages.product.adding : `${messages.product.quickAdd} +`}
-                </button>
-              )}
-            </div>
+        {/* Minimal icon-only play/pause control */}
+        <button
+          type="button"
+          onClick={togglePlayPause}
+          aria-label={isPlaying ? "Pause music" : "Play music"}
+          className={`mt-1 w-11 h-11 rounded-full grid place-items-center backdrop-blur-xl border transition-all duration-300 cursor-pointer shadow-lg hover:scale-105 ${
+            currentDisc.isLightBg
+              ? "bg-white/80 border-[var(--color-border)] text-[var(--color-ink)]"
+              : "bg-black/25 border-white/30 text-white"
+          }`}
+        >
+          {isPlaying ? (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1" />
+              <rect x="14" y="5" width="4" height="14" rx="1" />
+            </svg>
+          ) : (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5-11-6.5z" />
+            </svg>
           )}
+        </button>
+      </div>
 
-          <div
-            className="hero-rise flex flex-wrap items-center gap-[0.85rem] pt-[0.15rem]"
-            style={{ "--rise-delay": "320ms" } as React.CSSProperties}
-          >
-            <Link
-              href={
-                leadProduct
-                  ? `/products/${leadProduct.handle}`
-                  : "/collections/all"
-              }
-              className="btn btn--primary"
+      {/* Color NFC Discs Docked at the End of the Page */}
+      <div
+        className="absolute right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-3 p-3 rounded-full bg-white/20 backdrop-blur-xl border border-white/35 shadow-[0_18px_40px_rgba(0,0,0,0.16)] max-md:right-auto max-md:top-auto max-md:bottom-4 max-md:left-1/2 max-md:-translate-x-1/2 max-md:translate-y-0 max-md:flex-row max-md:flex-wrap max-md:justify-center max-md:max-w-[92vw]"
+        role="group"
+        aria-label="NFC Vinyl Discs"
+      >
+        {NFC_DISC_SONGS.map((disc, idx) => {
+          const active = idx === activeDiscIdx && isPlaying;
+          return (
+            <button
+              key={disc.id}
+              type="button"
+              onClick={(e) => handleDiscClick(idx, e.currentTarget)}
+              aria-label={`${disc.label} NFC disc`}
+              className={`group relative w-11 h-11 max-md:w-9 max-md:h-9 rounded-full bg-[#151418] grid place-items-center transition-all duration-300 cursor-pointer shadow-[0_6px_16px_rgba(0,0,0,0.3)] hover:scale-115 ${
+                active
+                  ? "scale-115 ring-2 ring-white shadow-[0_0_20px_rgba(255,255,255,0.65)]"
+                  : ""
+              }`}
             >
-              <span>{messages.hero.primaryLabel}</span>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                aria-hidden="true"
+              {/* Vinyl groove sheen */}
+              <span
+                className="w-8 h-8 max-md:w-7 max-md:h-7 rounded-full border border-white/15 grid place-items-center"
               >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </Link>
-            <Link
-              href={
-                secondaryProduct
-                  ? `/products/${secondaryProduct.handle}`
-                  : "/collections/table-and-candlelight"
-              }
-              className="btn btn--secondary"
-            >
-              {messages.hero.secondaryLabel}
-            </Link>
-          </div>
-
-          <div
-            className="hero-rise flex flex-wrap gap-x-6 gap-y-[0.9rem] pt-1 text-[0.82rem] font-medium text-[var(--color-ink-muted)]"
-            style={{ "--rise-delay": "380ms" } as React.CSSProperties}
-          >
-            {[messages.hero.perkOne, messages.hero.perkTwo, messages.hero.perkThree].map(
-              (perk) => (
-                <div key={perk} className="inline-flex items-center gap-[0.4rem]">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="text-[var(--color-primary)]"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12l5 5L20 7" />
-                  </svg>
-                  <span>{perk}</span>
-                </div>
-              )
-            )}
-          </div>
-        </div>
-
-        {/* Right Interactive 3D Stage */}
-        <div>
-          <Hero3DStage mode={mode} onModeChange={setMode} />
-        </div>
+                <span
+                  className="w-4 h-4 max-md:w-3.5 max-md:h-3.5 rounded-full border border-white/50 transition-transform duration-500 group-hover:rotate-90"
+                  style={{ backgroundColor: disc.color }}
+                />
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );
