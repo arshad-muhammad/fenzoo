@@ -26,10 +26,10 @@ function createFaceplateTexture(): THREE.CanvasTexture {
     ctx.fillText("RECORD MUSIC MAGNETIC PLAYER", 256, 44);
 
     const tiles = [
-      { x: 56, y: 68, w: 196, h: 164, bg: "#F4D142", accent: "#19090C", text: "BUTTER" },
-      { x: 260, y: 68, w: 196, h: 164, bg: "#9FD4EE", accent: "#184664", text: "WINTER" },
-      { x: 56, y: 240, w: 196, h: 164, bg: "#F4EAEC", accent: "#6D0D1D", text: "NOEL" },
-      { x: 260, y: 240, w: 196, h: 164, bg: "#232125", accent: "#F5F2F2", text: "MIDNIGHT" },
+      { x: 56, y: 68, w: 196, h: 164, bg: "#F4D142", accent: "#19090C", text: "LOVE" },
+      { x: 260, y: 68, w: 196, h: 164, bg: "#9FD4EE", accent: "#184664", text: "PHONK" },
+      { x: 56, y: 240, w: 196, h: 164, bg: "#F4EAEC", accent: "#6D0D1D", text: "VINYL" },
+      { x: 260, y: 240, w: 196, h: 164, bg: "#232125", accent: "#F5F2F2", text: "DRIFT" },
     ];
 
     for (const t of tiles) {
@@ -49,7 +49,7 @@ function createFaceplateTexture(): THREE.CanvasTexture {
     ctx.fillStyle = "#D8C9CB";
     ctx.fillRect(76, 424, 360, 3);
     ctx.fillStyle = "#6D0D1D";
-    ctx.fillRect(76, 424, 150, 3);
+    ctx.fillRect(76, 424, 160, 3);
 
     ctx.fillStyle = "#3A272B";
     ctx.font = "600 13px monospace";
@@ -111,7 +111,7 @@ export function Hero3DStage({
     isPlaying,
     discDropAnim: 0,
     targetRotX: 0.08,
-    targetRotY: -0.18,
+    targetRotY: -0.22,
   });
 
   useEffect(() => {
@@ -141,96 +141,112 @@ export function Hero3DStage({
       });
     } catch {
       container.innerHTML =
-        '<div style="width:100%;height:100%;display:grid;place-items:center;"><div style="width:240px;height:240px;border-radius:9999px;background:#151417;display:grid;place-items:center;box-shadow:0 24px 60px rgba(0,0,0,0.28);"><div style="width:94px;height:94px;border-radius:9999px;background:#9A1628;"></div></div></div>';
+        '<div style="width:100%;height:100%;display:grid;place-items:center;"><div style="width:180px;height:180px;border-radius:9999px;background:#151417;display:grid;place-items:center;box-shadow:0 20px 48px rgba(0,0,0,0.28);"><div style="width:70px;height:70px;border-radius:9999px;background:#9A1628;"></div></div></div>';
       return;
     }
 
-    const width = container.clientWidth || 560;
-    const height = container.clientHeight || 560;
+    const width = container.clientWidth || 380;
+    const height = container.clientHeight || 380;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.16;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.12, 5.8);
+    // Slightly pulled-back camera for a sleeker, smaller 3D player profile
+    camera.position.set(0, 0.1, 6.75);
+
+    const initialSong = NFC_DISC_SONGS[stateRef.current.activeDiscIdx];
 
     // Studio Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.55);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff7f0, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xfff7f0, 2.1);
     keyLight.position.set(3.2, 4.4, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffffff, 1.3);
+    const rimLight = new THREE.DirectionalLight(initialSong.color, 1.65);
     rimLight.position.set(-4, -2, 3);
     scene.add(rimLight);
 
-    const initialSong = NFC_DISC_SONGS[stateRef.current.activeDiscIdx];
-    const warmGlowLight = new THREE.PointLight(initialSong.glow, 2.4, 9);
+    const warmGlowLight = new THREE.PointLight(initialSong.glow, 2.3, 9);
     warmGlowLight.position.set(0, 0.4, 2.4);
     scene.add(warmGlowLight);
 
     // =========================================================================
-    // 3D FRIDGE MAGNET VINYL NFC PLAYER
+    // 3D FRIDGE MAGNET VINYL NFC PLAYER (COLOR-MORPHING SHELL & CHASSIS)
     // =========================================================================
     const vinylGroup = new THREE.Group();
     scene.add(vinylGroup);
 
-    // Clear outer acrylic shell
+    // Outer translucent tinted acrylic shell (smoothly morphs color!)
+    const acrylicMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(initialSong.modelShellHex),
+      roughness: 0.12,
+      metalness: 0.06,
+      transmission: 0.58,
+      transparent: true,
+      opacity: 0.9,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08,
+    });
     const acrylicBox = new THREE.Mesh(
-      new THREE.BoxGeometry(2.85, 3.05, 0.46),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
-        roughness: 0.1,
-        metalness: 0.05,
-        transmission: 0.65,
-        transparent: true,
-        opacity: 0.88,
-        clearcoat: 1,
-        clearcoatRoughness: 0.08,
-      })
+      new THREE.BoxGeometry(2.65, 2.85, 0.44),
+      acrylicMat
     );
     vinylGroup.add(acrylicBox);
 
-    // Inner porcelain body & album faceplate
+    // Inner player chassis (smoothly morphs color between light & dark phonk shells!)
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(initialSong.modelBodyHex),
+      roughness: 0.35,
+      metalness: 0.12,
+    });
     const innerBody = new THREE.Mesh(
-      new THREE.BoxGeometry(2.58, 2.78, 0.35),
-      new THREE.MeshStandardMaterial({
-        color: 0xfbf9f8,
-        roughness: 0.38,
-        metalness: 0.04,
-      })
+      new THREE.BoxGeometry(2.4, 2.6, 0.34),
+      innerMat
     );
     vinylGroup.add(innerBody);
 
+    // Colored outer accent bezel frame
+    const bezelMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(initialSong.color),
+      roughness: 0.28,
+      metalness: 0.45,
+    });
+    const bezelMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(2.46, 2.66, 0.22),
+      bezelMat
+    );
+    vinylGroup.add(bezelMesh);
+
     const faceplateTex = createFaceplateTexture();
     const faceplate = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.52, 2.7),
+      new THREE.PlaneGeometry(2.34, 2.52),
       new THREE.MeshStandardMaterial({
         map: faceplateTex,
         roughness: 0.35,
       })
     );
-    faceplate.position.z = 0.18;
+    faceplate.position.z = 0.176;
     vinylGroup.add(faceplate);
 
     // 4 Corner Metallic Screws/Pins
-    const pinGeo = new THREE.CylinderGeometry(0.058, 0.058, 0.5, 20);
+    const pinGeo = new THREE.CylinderGeometry(0.054, 0.054, 0.48, 20);
     const pinMat = new THREE.MeshStandardMaterial({
-      color: 0xd4ccce,
-      metalness: 0.86,
+      color: 0xd8d0d2,
+      metalness: 0.88,
       roughness: 0.18,
     });
     for (const [px, py] of [
-      [-1.22, 1.32],
-      [1.22, 1.32],
-      [-1.22, -1.32],
-      [1.22, -1.32],
+      [-1.14, 1.24],
+      [1.14, 1.24],
+      [-1.14, -1.24],
+      [1.14, -1.24],
     ]) {
       const pin = new THREE.Mesh(pinGeo, pinMat);
       pin.rotation.x = Math.PI / 2;
@@ -238,17 +254,17 @@ export function Hero3DStage({
       vinylGroup.add(pin);
     }
 
-    // 3 Tactile Bottom Buttons
-    const btnGeo = new THREE.CylinderGeometry(0.078, 0.078, 0.15, 24);
+    // 3 Tactile Bottom Buttons (accented by active disc color)
+    const btnGeo = new THREE.CylinderGeometry(0.072, 0.072, 0.14, 24);
     const btnMat = new THREE.MeshStandardMaterial({
-      color: 0x1d1618,
+      color: new THREE.Color(initialSong.color),
       roughness: 0.28,
-      metalness: 0.22,
+      metalness: 0.35,
     });
-    [-0.46, 0, 0.46].forEach((bx) => {
+    [-0.42, 0, 0.42].forEach((bx) => {
       const btn = new THREE.Mesh(btnGeo, btnMat);
       btn.rotation.x = Math.PI / 2;
-      btn.position.set(bx, -1.58, 0.04);
+      btn.position.set(bx, -1.48, 0.04);
       vinylGroup.add(btn);
     });
 
@@ -256,22 +272,22 @@ export function Hero3DStage({
     const haloMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(initialSong.glow),
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.82,
     });
     const haloRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.71, 0.036, 16, 64),
+      new THREE.TorusGeometry(0.67, 0.036, 16, 64),
       haloMat
     );
-    haloRing.position.set(0, 0.13, 0.2);
+    haloRing.position.set(0, 0.12, 0.195);
     vinylGroup.add(haloRing);
 
     // Rotating Vinyl Disc Assembly
     const discAssembly = new THREE.Group();
-    discAssembly.position.set(0, 0.13, 0.26);
+    discAssembly.position.set(0, 0.12, 0.25);
     vinylGroup.add(discAssembly);
 
     const discBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.67, 0.67, 0.048, 64),
+      new THREE.CylinderGeometry(0.63, 0.63, 0.045, 64),
       new THREE.MeshStandardMaterial({
         color: 0x121114,
         roughness: 0.26,
@@ -281,15 +297,14 @@ export function Hero3DStage({
     discBody.rotation.x = Math.PI / 2;
     discAssembly.add(discBody);
 
-    // Concentric vinyl grooves
     const grooveMat = new THREE.MeshStandardMaterial({
       color: 0x2f2d34,
       roughness: 0.35,
       metalness: 0.65,
     });
-    [0.58, 0.51, 0.44, 0.36].forEach((r) => {
-      const groove = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0055, 8, 64), grooveMat);
-      groove.position.z = 0.025;
+    [0.54, 0.47, 0.4, 0.33].forEach((r) => {
+      const groove = new THREE.Mesh(new THREE.TorusGeometry(r, 0.005, 8, 64), grooveMat);
+      groove.position.z = 0.024;
       discAssembly.add(groove);
     });
 
@@ -298,16 +313,16 @@ export function Hero3DStage({
       map: currentLabelTex,
       roughness: 0.32,
     });
-    const labelMesh = new THREE.Mesh(new THREE.CircleGeometry(0.27, 48), labelMat);
-    labelMesh.position.z = 0.027;
+    const labelMesh = new THREE.Mesh(new THREE.CircleGeometry(0.25, 48), labelMat);
+    labelMesh.position.z = 0.026;
     discAssembly.add(labelMesh);
 
     const spindle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.068, 0.068, 0.085, 24),
+      new THREE.CylinderGeometry(0.064, 0.064, 0.08, 24),
       pinMat
     );
     spindle.rotation.x = Math.PI / 2;
-    spindle.position.z = 0.026;
+    spindle.position.z = 0.025;
     discAssembly.add(spindle);
 
     // Pointer drag orbit
@@ -346,18 +361,23 @@ export function Hero3DStage({
 
     const onResize = () => {
       if (!container) return;
-      const w = container.clientWidth || 560;
-      const h = container.clientHeight || 560;
+      const w = container.clientWidth || 380;
+      const h = container.clientHeight || 380;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
     window.addEventListener("resize", onResize);
 
-    // Animation loop
+    // Reusable target Color objects for smooth per-frame lerp transitions
+    const targetShellColor = new THREE.Color(initialSong.modelShellHex);
+    const targetBodyColor = new THREE.Color(initialSong.modelBodyHex);
+    const targetAccentColor = new THREE.Color(initialSong.color);
+    const targetGlowColor = new THREE.Color(initialSong.glow);
+
     let rafId = 0;
     let lastDiscApplied = stateRef.current.activeDiscIdx;
-    let spinVelocity = 0.036;
+    let spinVelocity = 0.038;
     const clock = new THREE.Clock();
 
     const animate = () => {
@@ -372,9 +392,21 @@ export function Hero3DStage({
         currentLabelTex = createDiscLabelTexture(preset.color, preset.label);
         labelMat.map = currentLabelTex;
         labelMat.needsUpdate = true;
-        haloMat.color.set(preset.glow);
-        warmGlowLight.color.set(preset.glow);
+
+        targetShellColor.set(preset.modelShellHex);
+        targetBodyColor.set(preset.modelBodyHex);
+        targetAccentColor.set(preset.color);
+        targetGlowColor.set(preset.glow);
       }
+
+      // Smoothly interpolate 3D model chassis, bezel, buttons, halo & lighting colors!
+      acrylicMat.color.lerp(targetShellColor, 0.055);
+      innerMat.color.lerp(targetBodyColor, 0.055);
+      bezelMat.color.lerp(targetAccentColor, 0.065);
+      btnMat.color.lerp(targetAccentColor, 0.065);
+      rimLight.color.lerp(targetAccentColor, 0.065);
+      haloMat.color.lerp(targetGlowColor, 0.07);
+      warmGlowLight.color.lerp(targetGlowColor, 0.07);
 
       const targetSpeed = s.isPlaying ? 0.042 : 0;
       spinVelocity += (targetSpeed - spinVelocity) * 0.07;
@@ -382,19 +414,19 @@ export function Hero3DStage({
 
       if (s.discDropAnim > 0.005) {
         s.discDropAnim *= 0.86;
-        discAssembly.position.z = 0.26 + s.discDropAnim * 0.72;
+        discAssembly.position.z = 0.25 + s.discDropAnim * 0.68;
         discAssembly.scale.setScalar(1 + s.discDropAnim * 0.14);
       } else {
-        discAssembly.position.z = 0.26;
+        discAssembly.position.z = 0.25;
         discAssembly.scale.setScalar(1);
       }
 
-      haloMat.opacity = s.isPlaying ? 0.62 + Math.sin(t * 2.8) * 0.18 : 0.28;
+      haloMat.opacity = s.isPlaying ? 0.64 + Math.sin(t * 2.8) * 0.18 : 0.3;
       vinylGroup.rotation.y +=
         (s.targetRotY + Math.sin(t * 0.65) * 0.06 - vinylGroup.rotation.y) * 0.08;
       vinylGroup.rotation.x +=
         (s.targetRotX + Math.cos(t * 0.45) * 0.03 - vinylGroup.rotation.x) * 0.08;
-      vinylGroup.position.y = Math.sin(t * 1.1) * 0.05;
+      vinylGroup.position.y = Math.sin(t * 1.1) * 0.045;
 
       renderer.render(scene, camera);
     };

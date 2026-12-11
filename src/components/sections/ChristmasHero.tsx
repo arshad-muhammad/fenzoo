@@ -1,13 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Hero3DStage } from "@/components/sections/Hero3DStage";
+import { useStore } from "@/context/StoreContext";
 import { NFC_DISC_SONGS, nfcSongEngine } from "@/lib/nfc-songs";
+import { messages } from "@/lib/theme-config";
+import type { Product } from "@/lib/types";
 
-export function ChristmasHero() {
+interface ChristmasHeroProps {
+  leadProduct: Product | null;
+  secondaryProduct: Product | null;
+}
+
+export function ChristmasHero({
+  leadProduct,
+  secondaryProduct,
+}: ChristmasHeroProps) {
+  const { addToCart, formatMoney } = useStore();
   const [activeDiscIdx, setActiveDiscIdx] = useState(8); // Starts in Ivory porcelain (#FCFBF9)
   const [isPlaying, setIsPlaying] = useState(false);
   const [dropSeq, setDropSeq] = useState(0);
+  const [adding, setAdding] = useState(false);
 
   const heroRef = useRef<HTMLElement>(null);
   const playerWrapRef = useRef<HTMLDivElement>(null);
@@ -15,6 +29,10 @@ export function ChristmasHero() {
   const dropTimerRef = useRef<number | null>(null);
 
   const currentDisc = NFC_DISC_SONGS[activeDiscIdx];
+  const leadVariant =
+    leadProduct?.variants.find((v) => v.available) ??
+    leadProduct?.variants[0] ??
+    null;
 
   useEffect(() => {
     return () => {
@@ -28,18 +46,15 @@ export function ChristmasHero() {
   const handleDiscClick = (idx: number, buttonEl: HTMLButtonElement) => {
     const song = NFC_DISC_SONGS[idx];
 
-    // If clicking the currently playing disc, toggle pause/play
     if (idx === activeDiscIdx && isPlaying) {
       nfcSongEngine.stop();
       setIsPlaying(false);
       return;
     }
 
-    // Start music immediately inside user click gesture
     nfcSongEngine.playDiscDropAndSong(song);
     setIsPlaying(true);
 
-    // Animate a vinyl disc flying from the clicked disc position to the 3D player center
     const heroEl = heroRef.current;
     const playerEl = playerWrapRef.current;
     const flyingLayer = flyingLayerRef.current;
@@ -58,8 +73,8 @@ export function ChristmasHero() {
       discEl.style.position = "absolute";
       discEl.style.left = "0px";
       discEl.style.top = "0px";
-      discEl.style.width = "64px";
-      discEl.style.height = "64px";
+      discEl.style.width = "52px";
+      discEl.style.height = "52px";
       discEl.style.borderRadius = "9999px";
       discEl.style.background =
         "radial-gradient(circle, #2a282e 0%, #141317 65%, #0a090c 100%)";
@@ -70,8 +85,8 @@ export function ChristmasHero() {
       discEl.style.zIndex = "30";
 
       const labelEl = document.createElement("div");
-      labelEl.style.width = "26px";
-      labelEl.style.height = "26px";
+      labelEl.style.width = "22px";
+      labelEl.style.height = "22px";
       labelEl.style.borderRadius = "9999px";
       labelEl.style.backgroundColor = song.color;
       labelEl.style.border = "2px solid rgba(255,255,255,0.65)";
@@ -82,23 +97,23 @@ export function ChristmasHero() {
       const anim = discEl.animate(
         [
           {
-            transform: `translate(${startX - 32}px, ${startY - 32}px) scale(0.95) rotate(0deg)`,
+            transform: `translate(${startX - 26}px, ${startY - 26}px) scale(0.95) rotate(0deg)`,
             opacity: 1,
           },
           {
-            transform: `translate(${(startX + endX) * 0.5 - 32}px, ${
-              Math.min(startY, endY) - 85
-            }px) scale(1.65) rotate(210deg)`,
+            transform: `translate(${(startX + endX) * 0.5 - 26}px, ${
+              Math.min(startY, endY) - 70
+            }px) scale(1.45) rotate(200deg)`,
             opacity: 1,
             offset: 0.48,
           },
           {
-            transform: `translate(${endX - 32}px, ${endY - 32}px) scale(2.25) rotate(420deg)`,
-            opacity: 0.15,
+            transform: `translate(${endX - 26}px, ${endY - 26}px) scale(1.85) rotate(400deg)`,
+            opacity: 0.1,
           },
         ],
         {
-          duration: 620,
+          duration: 600,
           easing: "cubic-bezier(0.22, 1, 0.36, 1)",
           fill: "forwards",
         }
@@ -113,11 +128,11 @@ export function ChristmasHero() {
       window.clearTimeout(dropTimerRef.current);
     }
 
-    // Swap hero background color & drop disc onto 3D spindle right as it lands
+    // Trigger smooth hero & 3D model color transition + spindle drop
     dropTimerRef.current = window.setTimeout(() => {
       setActiveDiscIdx(idx);
       setDropSeq((s) => s + 1);
-    }, 340);
+    }, 260);
   };
 
   const togglePlayPause = () => {
@@ -131,21 +146,45 @@ export function ChristmasHero() {
     }
   };
 
+  const handleQuickAdd = async () => {
+    if (!leadProduct || !leadVariant || !leadProduct.available) return;
+    setAdding(true);
+    try {
+      await addToCart({
+        variantId: leadVariant.id,
+        quantity: 1,
+        product: {
+          id: leadProduct.id,
+          handle: leadProduct.handle,
+          title: leadProduct.title,
+          variantTitle:
+            leadVariant.title === "Default Title" ? "" : leadVariant.title,
+          price: leadVariant.price,
+          image: leadProduct.featuredMedia?.url ?? null,
+        },
+      });
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const lightMode = currentDisc.isLightBg;
+
   return (
     <section
       ref={heroRef}
-      className="relative min-h-[100dvh] w-full overflow-hidden flex items-center justify-center pt-20 pb-10 transition-[background-color] duration-700 ease-out"
+      className="relative min-h-[100dvh] w-full overflow-hidden flex items-center pt-24 pb-20 max-md:pb-28 transition-[background-color,color] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
       style={{ backgroundColor: currentDisc.baseHex }}
     >
-      {/* Soft ambient radial depth over the transitioning color */}
+      {/* Smooth ambient glow layer */}
       <div
-        className="absolute inset-0 pointer-events-none transition-opacity duration-700"
+        className="absolute inset-0 pointer-events-none transition-all duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
-          background: `radial-gradient(circle at 50% 48%, ${currentDisc.glow}38 0%, transparent 52%, rgba(16, 6, 9, 0.26) 100%)`,
+          background: `radial-gradient(circle at 66% 48%, ${currentDisc.glow}45 0%, transparent 50%), radial-gradient(circle at 18% 80%, rgba(0, 0, 0, 0.22) 0%, transparent 58%)`,
         }}
       />
 
-      {/* Seamless blend into the next section */}
+      {/* Seamless blend into next section */}
       <div
         className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none z-[5]"
         style={{
@@ -160,46 +199,186 @@ export function ChristmasHero() {
         aria-hidden="true"
       />
 
-      {/* Centered 3D Music Player */}
-      <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-[660px] px-4">
-        <div
-          ref={playerWrapRef}
-          className="w-full aspect-square max-h-[72dvh] flex items-center justify-center"
-        >
-          <Hero3DStage
-            activeDiscIdx={activeDiscIdx}
-            isPlaying={isPlaying}
-            dropSeq={dropSeq}
-          />
+      <div className="fenzo-container relative z-10 grid grid-cols-[1.05fr_0.95fr] max-lg:grid-cols-1 items-center gap-[clamp(2rem,4vw,3.5rem)] pr-14 max-md:pr-0">
+        {/* Left Editorial Text & Product CTA */}
+        <div className="grid gap-5 justify-items-start">
+          <div
+            className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full backdrop-blur-md border text-[0.76rem] font-semibold transition-all duration-700 ${
+              lightMode
+                ? "bg-white/85 border-[var(--color-border)] text-[var(--color-ink)]"
+                : "bg-white/14 border-white/25 text-white"
+            }`}
+          >
+            <span
+              className="w-2.5 h-2.5 rounded-full animate-pulse"
+              style={{ backgroundColor: currentDisc.color }}
+            />
+            <span>
+              {isPlaying
+                ? `${currentDisc.genreLabel} · ${currentDisc.trackTitle}`
+                : messages.hero.proofText}
+            </span>
+          </div>
+
+          <h1
+            className={`grid gap-[0.02em] transition-colors duration-700 ${
+              lightMode ? "!text-[var(--color-ink)]" : "!text-[#FCFBF9]"
+            }`}
+          >
+            <span className="block overflow-hidden pb-[0.06em]">
+              <span
+                className="store-hero__word"
+                style={{ "--w-delay": "90ms" } as React.CSSProperties}
+              >
+                {messages.hero.headingLead}
+              </span>
+            </span>
+            <span className="block overflow-hidden pb-[0.06em]">
+              <span
+                className="store-hero__word transition-colors duration-700"
+                style={
+                  {
+                    "--w-delay": "180ms",
+                    color: lightMode ? "var(--color-primary)" : currentDisc.glow,
+                  } as React.CSSProperties
+                }
+              >
+                {messages.hero.headingAccent}
+              </span>
+            </span>
+          </h1>
+
+          <p
+            className={`text-[clamp(1rem,1.2vw,1.08rem)] max-w-[42ch] transition-colors duration-700 ${
+              lightMode ? "text-[var(--color-ink-muted)]" : "text-white/82"
+            }`}
+          >
+            {messages.hero.subheading}
+          </p>
+
+          {/* Compact Action & Price Bar */}
+          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            {leadProduct && leadVariant && (
+              <button
+                type="button"
+                disabled={adding}
+                onClick={() => void handleQuickAdd()}
+                className={`btn transition-all duration-500 ${
+                  lightMode
+                    ? "btn--primary"
+                    : "bg-white text-[var(--color-ink)] hover:bg-white/95 shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
+                }`}
+              >
+                <span>
+                  {adding
+                    ? messages.product.adding
+                    : `Shop Speaker · ${formatMoney(leadProduct.price)}`}
+                </span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            )}
+
+            <Link
+              href={
+                secondaryProduct
+                  ? `/products/${secondaryProduct.handle}`
+                  : "/collections/table-and-candlelight"
+              }
+              className={`btn backdrop-blur-md transition-all duration-500 ${
+                lightMode
+                  ? "btn--secondary"
+                  : "bg-white/14 text-white border border-white/30 hover:bg-white/22"
+              }`}
+            >
+              {messages.hero.secondaryLabel}
+            </Link>
+          </div>
+
+          <div
+            className={`flex flex-wrap gap-x-6 gap-y-2 pt-1 text-[0.82rem] font-medium transition-colors duration-700 ${
+              lightMode ? "text-[var(--color-ink-muted)]" : "text-white/78"
+            }`}
+          >
+            {[messages.hero.perkOne, messages.hero.perkTwo, messages.hero.perkThree].map(
+              (perk) => (
+                <div key={perk} className="inline-flex items-center gap-1.5">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                  <span>{perk}</span>
+                </div>
+              )
+            )}
+          </div>
         </div>
 
-        {/* Minimal icon-only play/pause control */}
-        <button
-          type="button"
-          onClick={togglePlayPause}
-          aria-label={isPlaying ? "Pause music" : "Play music"}
-          className={`mt-1 w-11 h-11 rounded-full grid place-items-center backdrop-blur-xl border transition-all duration-300 cursor-pointer shadow-lg hover:scale-105 ${
-            currentDisc.isLightBg
-              ? "bg-white/80 border-[var(--color-border)] text-[var(--color-ink)]"
-              : "bg-black/25 border-white/30 text-white"
-          }`}
-        >
-          {isPlaying ? (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="6" y="5" width="4" height="14" rx="1" />
-              <rect x="14" y="5" width="4" height="14" rx="1" />
-            </svg>
-          ) : (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.5v13l11-6.5-11-6.5z" />
-            </svg>
-          )}
-        </button>
+        {/* Right / Center Smaller 3D Music Player */}
+        <div className="flex flex-col items-center justify-center">
+          <div
+            ref={playerWrapRef}
+            className="w-full max-w-[360px] max-md:max-w-[290px] aspect-square flex items-center justify-center"
+          >
+            <Hero3DStage
+              activeDiscIdx={activeDiscIdx}
+              isPlaying={isPlaying}
+              dropSeq={dropSeq}
+            />
+          </div>
+
+          {/* Minimal Player Control Pill */}
+          <div className="flex items-center gap-2.5 mt-1">
+            <button
+              type="button"
+              onClick={togglePlayPause}
+              aria-label={isPlaying ? "Pause music" : "Play music"}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-[0.76rem] font-semibold backdrop-blur-xl border transition-all duration-500 cursor-pointer shadow-md hover:scale-105 ${
+                lightMode
+                  ? "bg-white/85 border-[var(--color-border)] text-[var(--color-ink)]"
+                  : "bg-black/28 border-white/28 text-white"
+              }`}
+            >
+              {isPlaying ? (
+                <>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="5" width="4" height="14" rx="1" />
+                    <rect x="14" y="5" width="4" height="14" rx="1" />
+                  </svg>
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.5v13l11-6.5-11-6.5z" />
+                  </svg>
+                  <span>Tap a disc to play</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Color NFC Discs Docked at the End of the Page */}
+      {/* 9 Colorful NFC Discs Docked at the Right End of the Page */}
       <div
-        className="absolute right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-3 p-3 rounded-full bg-white/20 backdrop-blur-xl border border-white/35 shadow-[0_18px_40px_rgba(0,0,0,0.16)] max-md:right-auto max-md:top-auto max-md:bottom-4 max-md:left-1/2 max-md:-translate-x-1/2 max-md:translate-y-0 max-md:flex-row max-md:flex-wrap max-md:justify-center max-md:max-w-[92vw]"
+        className="absolute right-5 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2.5 p-2.5 rounded-full bg-white/18 backdrop-blur-xl border border-white/35 shadow-[0_18px_40px_rgba(0,0,0,0.18)] max-md:right-auto max-md:top-auto max-md:bottom-4 max-md:left-1/2 max-md:-translate-x-1/2 max-md:translate-y-0 max-md:flex-row max-md:flex-wrap max-md:justify-center max-md:max-w-[92vw]"
         role="group"
         aria-label="NFC Vinyl Discs"
       >
@@ -210,19 +389,17 @@ export function ChristmasHero() {
               key={disc.id}
               type="button"
               onClick={(e) => handleDiscClick(idx, e.currentTarget)}
-              aria-label={`${disc.label} NFC disc`}
-              className={`group relative w-11 h-11 max-md:w-9 max-md:h-9 rounded-full bg-[#151418] grid place-items-center transition-all duration-300 cursor-pointer shadow-[0_6px_16px_rgba(0,0,0,0.3)] hover:scale-115 ${
+              title={`${disc.genreLabel}: ${disc.trackTitle}`}
+              aria-label={`${disc.label} NFC disc — ${disc.genreLabel}: ${disc.trackTitle}`}
+              className={`group relative w-10 h-10 max-md:w-8 max-md:h-8 rounded-full bg-[#151418] grid place-items-center transition-all duration-300 cursor-pointer shadow-[0_6px_14px_rgba(0,0,0,0.3)] hover:scale-115 ${
                 active
-                  ? "scale-115 ring-2 ring-white shadow-[0_0_20px_rgba(255,255,255,0.65)]"
+                  ? "scale-115 ring-2 ring-white shadow-[0_0_18px_rgba(255,255,255,0.65)]"
                   : ""
               }`}
             >
-              {/* Vinyl groove sheen */}
-              <span
-                className="w-8 h-8 max-md:w-7 max-md:h-7 rounded-full border border-white/15 grid place-items-center"
-              >
+              <span className="w-7 h-7 max-md:w-6 max-md:h-6 rounded-full border border-white/15 grid place-items-center">
                 <span
-                  className="w-4 h-4 max-md:w-3.5 max-md:h-3.5 rounded-full border border-white/50 transition-transform duration-500 group-hover:rotate-90"
+                  className="w-3.5 h-3.5 max-md:w-3 max-md:h-3 rounded-full border border-white/50 transition-transform duration-500 group-hover:rotate-90"
                   style={{ backgroundColor: disc.color }}
                 />
               </span>

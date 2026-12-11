@@ -11,9 +11,15 @@ export default async function HomePage() {
     getCollections(),
   ]);
 
+  const leadProduct = products[0] ?? null;
+  const secondaryProduct = products[1] ?? null;
+
   return (
     <>
-      <ChristmasHero />
+      <ChristmasHero
+        leadProduct={leadProduct}
+        secondaryProduct={secondaryProduct}
+      />
       <HorizontalShowcase products={products} />
       <FeaturedCollection products={products} productsToShow={8} />
       <GiftCategories collections={collections} />
