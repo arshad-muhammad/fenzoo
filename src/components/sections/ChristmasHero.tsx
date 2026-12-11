@@ -173,7 +173,7 @@ export function ChristmasHero({
   return (
     <section
       ref={heroRef}
-      className="relative min-h-[100dvh] w-full overflow-hidden flex items-center pt-24 pb-20 max-md:pb-28 transition-[background-color,color] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+      className="relative min-h-[100dvh] lg:h-[100dvh] lg:min-h-[640px] w-full overflow-hidden flex items-center pt-[5.25rem] pb-8 max-md:pb-24 transition-[background-color,color] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
       style={{ backgroundColor: currentDisc.baseHex }}
     >
       {/* Smooth ambient glow layer */}
@@ -186,7 +186,7 @@ export function ChristmasHero({
 
       {/* Seamless blend into next section */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none z-[5]"
+        className="absolute bottom-0 left-0 right-0 h-14 pointer-events-none z-[5]"
         style={{
           background: "linear-gradient(to bottom, transparent, var(--color-bg))",
         }}
@@ -199,18 +199,18 @@ export function ChristmasHero({
         aria-hidden="true"
       />
 
-      <div className="fenzo-container relative z-10 grid grid-cols-[1.05fr_0.95fr] max-lg:grid-cols-1 items-center gap-[clamp(2rem,4vw,3.5rem)] pr-14 max-md:pr-0">
+      <div className="fenzo-container relative z-10 grid grid-cols-[1.08fr_0.92fr] max-lg:grid-cols-1 items-center gap-[clamp(1.25rem,3vw,3rem)] pr-14 max-md:pr-0">
         {/* Left Editorial Text & Product CTA */}
-        <div className="grid gap-5 justify-items-start">
+        <div className="grid gap-3.5 justify-items-start">
           <div
-            className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full backdrop-blur-md border text-[0.76rem] font-semibold transition-all duration-700 ${
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full backdrop-blur-md border text-[0.74rem] font-semibold transition-all duration-700 ${
               lightMode
                 ? "bg-white/85 border-[var(--color-border)] text-[var(--color-ink)]"
                 : "bg-white/14 border-white/25 text-white"
             }`}
           >
             <span
-              className="w-2.5 h-2.5 rounded-full animate-pulse"
+              className="w-2.5 h-2.5 rounded-full animate-pulse shrink-0"
               style={{ backgroundColor: currentDisc.color }}
             />
             <span>
@@ -221,11 +221,11 @@ export function ChristmasHero({
           </div>
 
           <h1
-            className={`grid gap-[0.02em] transition-colors duration-700 ${
+            className={`grid gap-[0.02em] !text-[clamp(2.65rem,5.4vw,4.85rem)] !leading-[0.98] transition-colors duration-700 ${
               lightMode ? "!text-[var(--color-ink)]" : "!text-[#FCFBF9]"
             }`}
           >
-            <span className="block overflow-hidden pb-[0.06em]">
+            <span className="block overflow-hidden pb-[0.05em]">
               <span
                 className="store-hero__word"
                 style={{ "--w-delay": "90ms" } as React.CSSProperties}
@@ -233,7 +233,7 @@ export function ChristmasHero({
                 {messages.hero.headingLead}
               </span>
             </span>
-            <span className="block overflow-hidden pb-[0.06em]">
+            <span className="block overflow-hidden pb-[0.05em]">
               <span
                 className="store-hero__word transition-colors duration-700"
                 style={
@@ -249,7 +249,7 @@ export function ChristmasHero({
           </h1>
 
           <p
-            className={`text-[clamp(1rem,1.2vw,1.08rem)] max-w-[42ch] transition-colors duration-700 ${
+            className={`text-[clamp(0.94rem,1.1vw,1.04rem)] leading-[1.5] max-w-[44ch] transition-colors duration-700 ${
               lightMode ? "text-[var(--color-ink-muted)]" : "text-white/82"
             }`}
           >
@@ -257,13 +257,13 @@ export function ChristmasHero({
           </p>
 
           {/* Compact Action & Price Bar */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-0.5">
             {leadProduct && leadVariant && (
               <button
                 type="button"
                 disabled={adding}
                 onClick={() => void handleQuickAdd()}
-                className={`btn transition-all duration-500 ${
+                className={`btn !py-[0.78rem] !px-[1.5rem] transition-all duration-500 ${
                   lightMode
                     ? "btn--primary"
                     : "bg-white text-[var(--color-ink)] hover:bg-white/95 shadow-[0_14px_32px_rgba(0,0,0,0.22)]"
@@ -294,7 +294,7 @@ export function ChristmasHero({
                   ? `/products/${secondaryProduct.handle}`
                   : "/collections/table-and-candlelight"
               }
-              className={`btn backdrop-blur-md transition-all duration-500 ${
+              className={`btn !py-[0.78rem] !px-[1.5rem] backdrop-blur-md transition-all duration-500 ${
                 lightMode
                   ? "btn--secondary"
                   : "bg-white/14 text-white border border-white/30 hover:bg-white/22"
@@ -305,7 +305,7 @@ export function ChristmasHero({
           </div>
 
           <div
-            className={`flex flex-wrap gap-x-6 gap-y-2 pt-1 text-[0.82rem] font-medium transition-colors duration-700 ${
+            className={`flex flex-wrap gap-x-5 gap-y-1.5 pt-0.5 text-[0.78rem] font-medium transition-colors duration-700 ${
               lightMode ? "text-[var(--color-ink-muted)]" : "text-white/78"
             }`}
           >
@@ -313,8 +313,8 @@ export function ChristmasHero({
               (perk) => (
                 <div key={perk} className="inline-flex items-center gap-1.5">
                   <svg
-                    width="15"
-                    height="15"
+                    width="14"
+                    height="14"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -334,7 +334,7 @@ export function ChristmasHero({
         <div className="flex flex-col items-center justify-center">
           <div
             ref={playerWrapRef}
-            className="w-full max-w-[360px] max-md:max-w-[290px] aspect-square flex items-center justify-center"
+            className="w-full max-w-[330px] xl:max-w-[360px] max-md:max-w-[260px] aspect-square flex items-center justify-center"
           >
             <Hero3DStage
               activeDiscIdx={activeDiscIdx}
@@ -344,12 +344,12 @@ export function ChristmasHero({
           </div>
 
           {/* Minimal Player Control Pill */}
-          <div className="flex items-center gap-2.5 mt-1">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={togglePlayPause}
               aria-label={isPlaying ? "Pause music" : "Play music"}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-[0.76rem] font-semibold backdrop-blur-xl border transition-all duration-500 cursor-pointer shadow-md hover:scale-105 ${
+              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[0.74rem] font-semibold backdrop-blur-xl border transition-all duration-500 cursor-pointer shadow-md hover:scale-105 ${
                 lightMode
                   ? "bg-white/85 border-[var(--color-border)] text-[var(--color-ink)]"
                   : "bg-black/28 border-white/28 text-white"
@@ -357,7 +357,7 @@ export function ChristmasHero({
             >
               {isPlaying ? (
                 <>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <rect x="6" y="5" width="4" height="14" rx="1" />
                     <rect x="14" y="5" width="4" height="14" rx="1" />
                   </svg>
@@ -365,7 +365,7 @@ export function ChristmasHero({
                 </>
               ) : (
                 <>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M8 5.5v13l11-6.5-11-6.5z" />
                   </svg>
                   <span>Tap a disc to play</span>
@@ -378,7 +378,7 @@ export function ChristmasHero({
 
       {/* 9 Colorful NFC Discs Docked at the Right End of the Page */}
       <div
-        className="absolute right-5 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2.5 p-2.5 rounded-full bg-white/18 backdrop-blur-xl border border-white/35 shadow-[0_18px_40px_rgba(0,0,0,0.18)] max-md:right-auto max-md:top-auto max-md:bottom-4 max-md:left-1/2 max-md:-translate-x-1/2 max-md:translate-y-0 max-md:flex-row max-md:flex-wrap max-md:justify-center max-md:max-w-[92vw]"
+        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2 p-2 rounded-full bg-white/18 backdrop-blur-xl border border-white/35 shadow-[0_18px_40px_rgba(0,0,0,0.18)] max-md:right-auto max-md:top-auto max-md:bottom-3.5 max-md:left-1/2 max-md:-translate-x-1/2 max-md:translate-y-0 max-md:flex-row max-md:flex-wrap max-md:justify-center max-md:max-w-[92vw]"
         role="group"
         aria-label="NFC Vinyl Discs"
       >
@@ -391,13 +391,13 @@ export function ChristmasHero({
               onClick={(e) => handleDiscClick(idx, e.currentTarget)}
               title={`${disc.genreLabel}: ${disc.trackTitle}`}
               aria-label={`${disc.label} NFC disc — ${disc.genreLabel}: ${disc.trackTitle}`}
-              className={`group relative w-10 h-10 max-md:w-8 max-md:h-8 rounded-full bg-[#151418] grid place-items-center transition-all duration-300 cursor-pointer shadow-[0_6px_14px_rgba(0,0,0,0.3)] hover:scale-115 ${
+              className={`group relative w-9 h-9 max-md:w-8 max-md:h-8 rounded-full bg-[#151418] grid place-items-center transition-all duration-300 cursor-pointer shadow-[0_6px_14px_rgba(0,0,0,0.3)] hover:scale-115 ${
                 active
                   ? "scale-115 ring-2 ring-white shadow-[0_0_18px_rgba(255,255,255,0.65)]"
                   : ""
               }`}
             >
-              <span className="w-7 h-7 max-md:w-6 max-md:h-6 rounded-full border border-white/15 grid place-items-center">
+              <span className="w-6.5 h-6.5 max-md:w-6 max-md:h-6 rounded-full border border-white/15 grid place-items-center">
                 <span
                   className="w-3.5 h-3.5 max-md:w-3 max-md:h-3 rounded-full border border-white/50 transition-transform duration-500 group-hover:rotate-90"
                   style={{ backgroundColor: disc.color }}
