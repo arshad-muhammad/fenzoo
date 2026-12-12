@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import express, { type NextFunction, type Request, type Response } from "express";
 import next from "next";
 import { pool } from "./src/server/db/pool.js";
+import { adminRouter } from "./src/server/routes/admin.js";
 import { cartRouter } from "./src/server/routes/cart.js";
 import { catalogRouter } from "./src/server/routes/catalog.js";
 import { contentRouter } from "./src/server/routes/content.js";
@@ -47,6 +48,7 @@ async function bootstrap() {
     }
   });
 
+  app.use("/api/admin", adminRouter);
   app.use("/api", catalogRouter);
   app.use("/api/cart", cartRouter);
   app.use("/api", contentRouter);

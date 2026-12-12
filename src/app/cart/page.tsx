@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/context/StoreContext";
+import { cloudinaryUrl } from "@/lib/cloudinary";
 import { messages, themeSettings } from "@/lib/theme-config";
 
 export default function CartPage() {
@@ -49,7 +50,7 @@ export default function CartPage() {
                   <Link href={item.url}>
                     {item.image ? (
                       <Image
-                        src={item.image}
+                        src={cloudinaryUrl(item.image, { width: 240 })}
                         alt={item.title}
                         width={96}
                         height={118}

@@ -12,16 +12,20 @@ export const seedProducts: Product[] = [
     price: 349900,
     compareAtPrice: 699900,
     featuredMedia: {
-      url: "/images/vinyl-speaker-primary.svg",
+      url: "/images/card-vinyl-speaker-v2.jpg",
       altText: "Fridge Magnet Vinyl Speaker with 9 NFC Music Discs",
     },
     media: [
       {
-        url: "/images/vinyl-speaker-primary.svg",
+        url: "/images/card-vinyl-speaker-v2.jpg",
         altText: "Fridge Magnet Vinyl Speaker with 9 NFC Music Discs",
       },
       {
-        url: "/images/vinyl-speaker-alt.svg",
+        url: "/images/hero-vinyl-speaker-v2.jpg",
+        altText: "Rotating magnetic turntable with NFC mini vinyl discs",
+      },
+      {
+        url: "/images/card-nfc-discs-v2.jpg",
         altText: "9 colorful interchangeable NFC vinyl mini discs",
       },
     ],
@@ -64,7 +68,7 @@ export const seedProducts: Product[] = [
         options: ["Deluxe + 18 NFC Discs", "Frosted Pearl"],
       },
     ],
-    collections: ["all", "collector-gift-sets"],
+    collections: ["all", "audio-tech"],
     bestsellerRank: 1,
     createdAt: "2026-12-01 10:00:00",
   },
@@ -79,16 +83,16 @@ export const seedProducts: Product[] = [
     price: 214700,
     compareAtPrice: 343600,
     featuredMedia: {
-      url: "/images/tree-lamp-primary.svg",
+      url: "/images/card-tree-lamp.jpg",
       altText: "Christmas Tree Projection Lamp with flexible USB stem",
     },
     media: [
       {
-        url: "/images/tree-lamp-primary.svg",
+        url: "/images/card-tree-lamp.jpg",
         altText: "Christmas Tree Projection Lamp with flexible USB stem",
       },
       {
-        url: "/images/tree-lamp-alt.svg",
+        url: "/images/spotlight-tree-lamp.jpg",
         altText: "Warm LED starlight and snowflake wall projection",
       },
     ],
@@ -118,189 +122,32 @@ export const seedProducts: Product[] = [
     bestsellerRank: 2,
     createdAt: "2026-11-30 09:00:00",
   },
-  {
-    id: "prod_duo_bundle",
-    handle: "complete-holiday-vibe-duo-bundle",
-    title: "Vinyl Speaker + Tree Projection Lamp Duo",
-    vendor: "FENZO Editions",
-    description:
-      "Both viral holiday favorites in one discounted gift set: the Fridge Magnet Rotating Vinyl Speaker (with 9 NFC discs) paired with the Warm LED Christmas Tree Projection Lamp.",
-    available: true,
-    price: 499900,
-    compareAtPrice: 1043500,
-    featuredMedia: {
-      url: "/images/duo-bundle-primary.svg",
-      altText: "Vinyl Speaker and Christmas Tree Projection Lamp Bundle",
-    },
-    media: [
-      {
-        url: "/images/duo-bundle-primary.svg",
-        altText: "Vinyl Speaker and Christmas Tree Projection Lamp Bundle",
-      },
-      {
-        url: "/images/vinyl-speaker-primary.svg",
-        altText: "Rotating NFC Vinyl Speaker included in bundle",
-      },
-    ],
-    options: [{ name: "Bundle Tier", values: ["Standard Duo", "Gift-Wrapped Duo"] }],
-    hasOnlyDefaultVariant: false,
-    variants: [
-      {
-        id: "var_duo_standard",
-        title: "Standard Duo",
-        available: true,
-        price: 499900,
-        compareAtPrice: 1043500,
-        options: ["Standard Duo"],
-      },
-      {
-        id: "var_duo_gift",
-        title: "Gift-Wrapped Duo",
-        available: true,
-        price: 529900,
-        compareAtPrice: 1099900,
-        options: ["Gift-Wrapped Duo"],
-      },
-    ],
-    collections: ["all", "collector-gift-sets"],
-    bestsellerRank: 3,
-    createdAt: "2026-11-28 12:00:00",
-  },
-  {
-    id: "prod_nfc_9pack",
-    handle: "extra-9-pack-nfc-music-discs",
-    title: "Extra 9-Pack Custom NFC Vinyl Discs",
-    vendor: "Vinnys Audio",
-    description:
-      "Nine extra color-coded miniature NFC vinyl discs compatible with the Fridge Magnet Vinyl Speaker. Load your favorite tracks onto the 64MB memory and trigger instant playback with a tap.",
-    available: true,
-    price: 89900,
-    compareAtPrice: 149900,
-    featuredMedia: {
-      url: "/images/vinyl-speaker-alt.svg",
-      altText: "9 colorful NFC vinyl music discs",
-    },
-    media: [
-      {
-        url: "/images/vinyl-speaker-alt.svg",
-        altText: "9 colorful NFC vinyl music discs",
-      },
-    ],
-    options: [{ name: "Title", values: ["Default Title"] }],
-    hasOnlyDefaultVariant: true,
-    variants: [
-      {
-        id: "var_nfc_9pack_default",
-        title: "Default Title",
-        available: true,
-        price: 89900,
-        compareAtPrice: 149900,
-        options: ["Default Title"],
-      },
-    ],
-    collections: ["all", "small-luxuries"],
-    bestsellerRank: 4,
-    createdAt: "2026-11-25 08:00:00",
-  },
-  {
-    id: "prod_proj_slides",
-    handle: "holiday-projection-disc-expansion-pack",
-    title: "Holiday Projection Disc Expansion (6 Slides)",
-    vendor: "CALANDIS Lighting",
-    description:
-      "Six swappable optical projection slides featuring falling snowflakes, reindeer sleighs, starry winter skies, and festive motifs for the Christmas Tree Projection Lamp.",
-    available: true,
-    price: 64900,
-    compareAtPrice: 99900,
-    featuredMedia: {
-      url: "/images/proj-discs-primary.svg",
-      altText: "Holiday Projection Disc Expansion Pack",
-    },
-    media: [
-      {
-        url: "/images/proj-discs-primary.svg",
-        altText: "Holiday Projection Disc Expansion Pack",
-      },
-      {
-        url: "/images/tree-lamp-alt.svg",
-        altText: "Warm LED starlight projection preview",
-      },
-    ],
-    options: [{ name: "Title", values: ["Default Title"] }],
-    hasOnlyDefaultVariant: true,
-    variants: [
-      {
-        id: "var_proj_slides_default",
-        title: "Default Title",
-        available: true,
-        price: 64900,
-        compareAtPrice: 99900,
-        options: ["Default Title"],
-      },
-    ],
-    collections: ["all", "small-luxuries", "table-and-candlelight"],
-    bestsellerRank: 5,
-    createdAt: "2026-11-22 14:00:00",
-  },
 ];
 
 export const seedCollections: Collection[] = [
   {
     id: "col_all",
     handle: "all",
-    title: "All Holiday Drops",
+    title: "All Products",
     description:
-      "Our complete collection featuring the Rotating NFC Vinyl Speaker, Christmas Tree Projection Lamp, and expansion packs.",
+      "Our two signature tactile objects: the Rotating NFC Vinyl Speaker and the Christmas Tree Projection Lamp.",
     featuredImage: {
-      url: "/images/vinyl-speaker-primary.svg",
-      altText: "All Holiday Drops",
+      url: "/images/card-vinyl-speaker-v2.jpg",
+      altText: "All FENZO Products",
     },
     productHandles: seedProducts.map((p) => p.handle),
-  },
-  {
-    id: "col_collector",
-    handle: "collector-gift-sets",
-    title: "Vinyl & Cozy Bundles",
-    description:
-      "Save up to 52% when pairing the Fridge Magnet Vinyl Speaker with the Christmas Tree Projection Lamp.",
-    featuredImage: {
-      url: "/images/duo-bundle-primary.svg",
-      altText: "Vinyl & Cozy Bundles",
-    },
-    productHandles: [
-      "vinnys-fridge-magnet-vinyl-speaker",
-      "complete-holiday-vibe-duo-bundle",
-    ],
   },
   {
     id: "col_candlelight",
     handle: "table-and-candlelight",
     title: "Festive Projection Lighting",
     description:
-      "Warm LED Christmas Tree Projection Lamps and optical projection discs for living rooms and desks.",
+      "Warm LED Christmas Tree Projection Lamp and optical projection discs for living rooms and desks.",
     featuredImage: {
-      url: "/images/tree-lamp-primary.svg",
+      url: "/images/card-tree-lamp.jpg",
       altText: "Festive Projection Lighting",
     },
-    productHandles: [
-      "calandis-christmas-tree-projection-lamp",
-      "holiday-projection-disc-expansion-pack",
-    ],
-  },
-  {
-    id: "col_small_luxuries",
-    handle: "small-luxuries",
-    title: "Disc & Slide Add-Ons",
-    description:
-      "Extra 9-pack NFC mini vinyl discs and swappable festive projection slides under ₹999.",
-    featuredImage: {
-      url: "/images/vinyl-speaker-alt.svg",
-      altText: "Disc & Slide Add-Ons",
-    },
-    productHandles: [
-      "extra-9-pack-nfc-music-discs",
-      "holiday-projection-disc-expansion-pack",
-    ],
+    productHandles: ["calandis-christmas-tree-projection-lamp"],
   },
 ];
 
@@ -318,7 +165,7 @@ export const seedArticles: Article[] = [
       "Stick it to your refrigerator, locker, or set it beside your keyboard—its rechargeable battery keeps the music spinning anywhere.",
     ],
     image: {
-      url: "/images/vinyl-speaker-primary.svg",
+      url: "/images/hero-vinyl-speaker-v2.jpg",
       altText: "Fridge Magnet Vinyl Speaker with NFC Discs",
     },
   },
@@ -334,7 +181,7 @@ export const seedArticles: Article[] = [
       "Plug into any USB charger, power bank, or laptop port, drop in your favorite holiday projection slide, and transform any space with warm festive light in seconds.",
     ],
     image: {
-      url: "/images/tree-lamp-primary.svg",
+      url: "/images/spotlight-tree-lamp.jpg",
       altText: "Christmas Tree Projection Lamp",
     },
   },
@@ -355,8 +202,8 @@ export const seedPages: StaticPage[] = [
     eyebrow: "Shipping & Warranty",
     title: "24-Hour Express Dispatch & 30-Day Guarantee",
     paragraphs: [
-      "Orders placed before 2:00 PM IST ship the same business day with live tracking.",
-      "Orders above ₹1,999 automatically unlock complimentary express shipping, and every electronic item includes a 30-day replacement warranty.",
+      "Orders placed before 2:00 PM CET ship the same business day with live tracking.",
+      "Orders above €22 automatically unlock complimentary express European shipping, and every electronic item includes a 30-day replacement warranty.",
     ],
   },
   {

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useStore } from "@/context/StoreContext";
+import { cloudinaryUrl } from "@/lib/cloudinary";
 import { messages } from "@/lib/theme-config";
 import type { Product } from "@/lib/types";
 
@@ -56,7 +57,9 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
           variantTitle:
             currentVariant.title === "Default Title" ? "" : currentVariant.title,
           price: currentVariant.price,
-          image: product.featuredMedia?.url ?? null,
+          image: product.featuredMedia?.url
+            ? cloudinaryUrl(product.featuredMedia.url, { width: 320 })
+            : null,
         },
       });
     } finally {
@@ -76,7 +79,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
                 className="rounded-[var(--radius-card)] overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-alt)]"
               >
                 <Image
-                  src={media.url}
+                  src={cloudinaryUrl(media.url, { width: 1000 })}
                   alt={media.altText || product.title}
                   width={1000}
                   height={1250}

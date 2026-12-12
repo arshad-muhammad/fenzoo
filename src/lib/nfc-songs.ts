@@ -16,6 +16,7 @@ export interface NfcDiscSongConfig {
   bassNotes: number[];
   leadNotes: number[];
   chordNotes: number[][];
+  audioUrl?: string;
 }
 
 export const NFC_DISC_SONGS: NfcDiscSongConfig[] = [
@@ -206,6 +207,7 @@ class NfcSongEngine {
   private timerId: number | null = null;
   private step = 0;
   private currentSong: NfcDiscSongConfig | null = null;
+  private audioEl: HTMLAudioElement | null = null;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -221,6 +223,10 @@ class NfcSongEngine {
       void this.ctx.resume();
     }
     return this.ctx;
+  }
+
+  public unlock() {
+    this.ensureContext();
   }
 
   public playDiscDropAndSong(song: NfcDiscSongConfig) {
@@ -244,6 +250,22 @@ class NfcSongEngine {
     tapGain.connect(ctx.destination);
     tapOsc.start(now);
     tapOsc.stop(now + 0.15);
+
+    if (song.audioUrl) {
+      const audio = new Audio(song.audioUrl);
+      audio.loop = true;
+      audio.volume = 0.75;
+      this.audioEl = audio;
+      void audio.play().catch(() => {
+        if (this.audioEl === audio) {
+          this.audioEl = null;
+          const fallbackMs = (60 / song.bpm / 2) * 1000;
+          this.triggerStep();
+          this.timerId = window.setInterval(() => this.triggerStep(), fallbackMs);
+        }
+      });
+      return;
+    }
 
     const sixteenthMs = (60 / song.bpm / 2) * 1000;
     this.triggerStep();
@@ -451,6 +473,11 @@ class NfcSongEngine {
     if (this.timerId !== null) {
       window.clearInterval(this.timerId);
       this.timerId = null;
+    }
+    if (this.audioEl) {
+      this.audioEl.pause();
+      this.audioEl.currentTime = 0;
+      this.audioEl = null;
     }
     this.currentSong = null;
   }

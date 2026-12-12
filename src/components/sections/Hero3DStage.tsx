@@ -1,454 +1,511 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import * as THREE from "three";
-import { NFC_DISC_SONGS } from "@/lib/nfc-songs";
+import Image from "next/image";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { NFC_DISC_SONGS, type NfcDiscSongConfig } from "@/lib/nfc-songs";
+
+export const HERO_NFC_DISCS: NfcDiscSongConfig[] = NFC_DISC_SONGS.slice(0, 5);
+
+interface CuteDiscTheme {
+  shortSong: string;
+  bgInner: string;
+  bgOuter: string;
+  textColor: string;
+  accentColor: string;
+  motif: "stars" | "bow" | "butterfly" | "flower" | "cloud";
+}
+
+const CUTE_DISC_THEMES: Record<string, CuteDiscTheme> = {
+  butter: {
+    shortSong: "Tera Ban Jaunga",
+    bgInner: "#FFF6CC",
+    bgOuter: "#F7C948",
+    textColor: "#4A2E05",
+    accentColor: "#D97706",
+    motif: "stars",
+  },
+  crimson: {
+    shortSong: "Tum Hi Ho",
+    bgInner: "#FFD6E3",
+    bgOuter: "#EB4572",
+    textColor: "#4A0A20",
+    accentColor: "#FFF0F5",
+    motif: "bow",
+  },
+  violet: {
+    shortSong: "Tokyo Drift",
+    bgInner: "#F1E3FF",
+    bgOuter: "#A16EE8",
+    textColor: "#2B1055",
+    accentColor: "#FFFFFF",
+    motif: "butterfly",
+  },
+  rose: {
+    shortSong: "Kesariya",
+    bgInner: "#FFE0EE",
+    bgOuter: "#F76BA4",
+    textColor: "#540D2E",
+    accentColor: "#FFF5F9",
+    motif: "flower",
+  },
+  cobalt: {
+    shortSong: "Midnight Racer",
+    bgInner: "#DCF3FF",
+    bgOuter: "#58ADEB",
+    textColor: "#0E2F54",
+    accentColor: "#FFFFFF",
+    motif: "cloud",
+  },
+};
 
 interface Hero3DStageProps {
-  activeDiscIdx: number;
+  discs?: NfcDiscSongConfig[];
+  dockedDiscIdx: number | null;
+  flyingRequest: { targetIdx: number; seq: number } | null;
   isPlaying: boolean;
-  dropSeq: number;
+  onDiscClick: (idx: number) => void;
+  onDiscLanded: (idx: number) => void;
+  onPrev: () => void;
+  onTogglePlay: () => void;
+  onNext: () => void;
 }
 
-function createFaceplateTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-
-  if (ctx) {
-    ctx.fillStyle = "#FAF8F7";
-    ctx.fillRect(0, 0, 512, 512);
-
-    ctx.fillStyle = "#5A474A";
-    ctx.font = "600 15px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("RECORD MUSIC MAGNETIC PLAYER", 256, 44);
-
-    const tiles = [
-      { x: 56, y: 68, w: 196, h: 164, bg: "#F4D142", accent: "#19090C", text: "LOVE" },
-      { x: 260, y: 68, w: 196, h: 164, bg: "#9FD4EE", accent: "#184664", text: "PHONK" },
-      { x: 56, y: 240, w: 196, h: 164, bg: "#F4EAEC", accent: "#6D0D1D", text: "VINYL" },
-      { x: 260, y: 240, w: 196, h: 164, bg: "#232125", accent: "#F5F2F2", text: "DRIFT" },
-    ];
-
-    for (const t of tiles) {
-      ctx.fillStyle = t.bg;
-      ctx.fillRect(t.x, t.y, t.w, t.h);
-      ctx.fillStyle = t.accent;
-      ctx.font = "bold 20px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.fillText(t.text, t.x + t.w / 2, t.y + t.h / 2 + 8);
-    }
-
-    ctx.beginPath();
-    ctx.arc(256, 236, 114, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fill();
-
-    ctx.fillStyle = "#D8C9CB";
-    ctx.fillRect(76, 424, 360, 3);
-    ctx.fillStyle = "#6D0D1D";
-    ctx.fillRect(76, 424, 160, 3);
-
-    ctx.fillStyle = "#3A272B";
-    ctx.font = "600 13px monospace";
-    ctx.textAlign = "left";
-    ctx.fillText("00:42", 76, 446);
-    ctx.textAlign = "right";
-    ctx.fillText("-02:18", 436, 446);
-
-    ctx.textAlign = "center";
-    ctx.font = "600 18px sans-serif";
-    ctx.fillText("⏮   ▶   ⏭", 256, 466);
+function CuteDiscMotif({
+  motif,
+  color,
+}: {
+  motif: CuteDiscTheme["motif"];
+  color: string;
+}) {
+  if (motif === "bow") {
+    return (
+      <g fill={color} opacity="0.92">
+        <path d="M50 32c-5-7-15-8-17-2-2 5 5 10 15 6-2 4-7 10-10 14l4 2 8-12 8 12 4-2c-3-4-8-10-10-14 10 4 17-1 15-6-2-6-12-5-17 2z" />
+        <circle cx="50" cy="33" r="3.2" />
+        <path d="M24 55c0-2.5 2-4.5 4.2-3.5 1.8.8 1.8 2.8 0 4.8l-4.2 3.7-4.2-3.7c-1.8-2-1.8-4 0-4.8C22 50.5 24 52.5 24 55z" />
+        <path d="M76 55c0-2.5 2-4.5 4.2-3.5 1.8.8 1.8 2.8 0 4.8L76 60l-4.2-3.7c-1.8-2-1.8-4 0-4.8C74 50.5 76 52.5 76 55z" />
+      </g>
+    );
   }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  if (motif === "butterfly") {
+    return (
+      <g fill={color} opacity="0.92">
+        <path d="M50 34c-4-9-16-12-18-4-2 6 6 11 15 8-6 2-11 8-8 13 3 4 9 0 11-7 2 7 8 11 11 7 3-5-2-11-8-13 9 3 17-2 15-8-2-8-14-5-18 4z" />
+        <path d="M23 52l1.8 4.2 4.2 1.8-4.2 1.8L23 64l-1.8-4.2-4.2-1.8 4.2-1.8z" />
+        <path d="M77 52l1.8 4.2 4.2 1.8-4.2 1.8L77 64l-1.8-4.2-4.2-1.8 4.2-1.8z" />
+      </g>
+    );
+  }
+  if (motif === "flower") {
+    return (
+      <g fill={color} opacity="0.92">
+        <circle cx="50" cy="24" r="5" />
+        <circle cx="58" cy="29" r="5" />
+        <circle cx="55" cy="38" r="5" />
+        <circle cx="45" cy="38" r="5" />
+        <circle cx="42" cy="29" r="5" />
+        <circle cx="50" cy="31.5" r="3.6" fill="#FFE066" />
+        <circle cx="24" cy="54" r="2.6" />
+        <circle cx="76" cy="54" r="2.6" />
+      </g>
+    );
+  }
+  if (motif === "cloud") {
+    return (
+      <g fill={color} opacity="0.92">
+        <path d="M37 36h25a6 6 0 0 0 1-11.9A8.5 8.5 0 0 0 46.5 22a7 7 0 0 0-12.3 5.2A5 5 0 0 0 37 36z" />
+        <path d="M25 53l1.6 3.6 3.6 1.6-3.6 1.6L25 63.4l-1.6-3.6-3.6-1.6 3.6-1.6z" />
+        <path d="M75 53l1.6 3.6 3.6 1.6-3.6 1.6L75 63.4l-1.6-3.6-3.6-1.6 3.6-1.6z" />
+      </g>
+    );
+  }
+  return (
+    <g fill={color} opacity="0.92">
+      <path d="M50 20l2.4 6.2 6.6.4-5.1 4.2 1.7 6.4L50 33.6l-5.6 3.6 1.7-6.4-5.1-4.2 6.6-.4z" />
+      <path d="M24 52l1.6 3.8 3.8 1.6-3.8 1.6L24 62.8l-1.6-3.8-3.8-1.6 3.8-1.6z" />
+      <path d="M76 52l1.6 3.8 3.8 1.6-3.8 1.6L76 62.8l-1.6-3.8-3.8-1.6 3.8-1.6z" />
+    </g>
+  );
 }
 
-function createDiscLabelTexture(colorHex: string, label: string): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
+function getDiscShortSong(disc: NfcDiscSongConfig): string {
+  const fromTrack = disc.trackTitle.split("·")[0]?.trim();
+  if (fromTrack) return fromTrack;
+  return (CUTE_DISC_THEMES[disc.id] ?? CUTE_DISC_THEMES.butter).shortSong;
+}
 
-  if (ctx) {
-    ctx.fillStyle = colorHex;
-    ctx.fillRect(0, 0, 256, 256);
+function VinylDiscVisual({
+  disc,
+  spinning = false,
+  showSong = true,
+  className = "",
+}: {
+  disc: NfcDiscSongConfig;
+  spinning?: boolean;
+  showSong?: boolean;
+  className?: string;
+}) {
+  const theme = CUTE_DISC_THEMES[disc.id] ?? CUTE_DISC_THEMES.butter;
+  const songText = getDiscShortSong(disc);
+  const arcId = `disc-song-${disc.id}-${showSong ? "full" : "mini"}`;
 
-    ctx.strokeStyle = "rgba(255,255,255,0.45)";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(128, 128, 108, 0, Math.PI * 2);
-    ctx.stroke();
+  return (
+    <div className={`relative rounded-full select-none ${className}`}>
+      {/* Rotating Disc Layer (Vinyl Grooves + Cute Colored Label) */}
+      <div
+        className={`relative w-full h-full rounded-full ${
+          spinning ? "animate-vinyl-spin" : ""
+        }`}
+      >
+        <Image
+          src="/images/nfc-vinyl-ring-v2.png"
+          alt={`${theme.shortSong} NFC vinyl disc`}
+          fill
+          sizes="220px"
+          className="object-cover rounded-full pointer-events-none"
+        />
 
-    const isLight =
-      colorHex.toLowerCase() === "#efe6e8" || colorHex.toLowerCase() === "#f2bd2e";
-    ctx.fillStyle = isLight ? "#19090C" : "#FFFFFF";
-    ctx.font = "bold 20px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("NFC DISC", 128, 72);
-    ctx.font = "600 15px sans-serif";
-    ctx.fillText(label.toUpperCase(), 128, 198);
-  }
+        {/* Cute Girly Colored Center Label SVG */}
+        <svg
+          viewBox="0 0 100 100"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[54%] h-[54%] pointer-events-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+          aria-hidden="true"
+        >
+          <defs>
+            <radialGradient id={`${arcId}-grad`} cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stopColor={theme.bgInner} />
+              <stop offset="100%" stopColor={theme.bgOuter} />
+            </radialGradient>
+            <path id={arcId} d="M 16,54 A 34,34 0 0,0 84,54" />
+          </defs>
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+          <circle
+            cx="50"
+            cy="50"
+            r="47"
+            fill={`url(#${arcId}-grad)`}
+            stroke="rgba(255,255,255,0.65)"
+            strokeWidth="2"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="41"
+            fill="none"
+            stroke={theme.accentColor}
+            strokeWidth="0.9"
+            strokeDasharray="2.5 2.5"
+            opacity="0.7"
+          />
+
+          <CuteDiscMotif motif={theme.motif} color={theme.accentColor} />
+
+          {showSong && (
+            <text
+              fill={theme.textColor}
+              fontSize="8.8"
+              fontWeight="800"
+              letterSpacing="0.4"
+              textAnchor="middle"
+            >
+              <textPath href={`#${arcId}`} startOffset="50%">
+                {songText}
+              </textPath>
+            </text>
+          )}
+        </svg>
+      </div>
+
+      {/* Stationary Brushed-Silver Center Spindle Hub */}
+      <span
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[17%] h-[17%] rounded-full border border-black/25 shadow-sm pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle at 35% 35%, #ffffff 0%, #cfd5dc 55%, #8f99a3 100%)",
+        }}
+      />
+    </div>
+  );
 }
 
 export function Hero3DStage({
-  activeDiscIdx,
+  discs = HERO_NFC_DISCS,
+  dockedDiscIdx,
+  flyingRequest,
   isPlaying,
-  dropSeq,
+  onDiscClick,
+  onDiscLanded,
+  onPrev,
+  onTogglePlay,
+  onNext,
 }: Hero3DStageProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const stateRef = useRef({
-    activeDiscIdx,
-    isPlaying,
-    discDropAnim: 0,
-    targetRotX: 0.08,
-    targetRotY: -0.22,
-  });
+  const stageRef = useRef<HTMLDivElement>(null);
+  const platterRef = useRef<HTMLDivElement>(null);
+  const slotRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const onLandedRef = useRef(onDiscLanded);
 
   useEffect(() => {
-    stateRef.current.activeDiscIdx = activeDiscIdx;
-  }, [activeDiscIdx]);
+    onLandedRef.current = onDiscLanded;
+  }, [onDiscLanded]);
 
-  useEffect(() => {
-    stateRef.current.isPlaying = isPlaying;
-  }, [isPlaying]);
+  const [flightState, setFlightState] = useState<{
+    idx: number;
+    left: number;
+    top: number;
+    size: number;
+    dx: number;
+    dy: number;
+    scale: number;
+    active: boolean;
+  } | null>(null);
 
-  useEffect(() => {
-    if (dropSeq > 0) {
-      stateRef.current.discDropAnim = 1;
-    }
-  }, [dropSeq]);
+  useLayoutEffect(() => {
+    if (!flyingRequest) return;
+    const stageEl = stageRef.current;
+    const platterEl = platterRef.current;
+    const slotEl = slotRefs.current[flyingRequest.targetIdx];
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
-      container.innerHTML =
-        '<div style="width:100%;height:100%;display:grid;place-items:center;"><div style="width:180px;height:180px;border-radius:9999px;background:#151417;display:grid;place-items:center;box-shadow:0 20px 48px rgba(0,0,0,0.28);"><div style="width:70px;height:70px;border-radius:9999px;background:#9A1628;"></div></div></div>';
+    if (!stageEl || !platterEl || !slotEl) {
+      onLandedRef.current(flyingRequest.targetIdx);
       return;
     }
 
-    const width = container.clientWidth || 380;
-    const height = container.clientHeight || 380;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(width, height);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
-    container.innerHTML = "";
-    container.appendChild(renderer.domElement);
+    const stageRect = stageEl.getBoundingClientRect();
+    const slotRect = slotEl.getBoundingClientRect();
+    const platterRect = platterEl.getBoundingClientRect();
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    // Slightly pulled-back camera for a sleeker, smaller 3D player profile
-    camera.position.set(0, 0.1, 6.75);
+    const startCenterX = slotRect.left - stageRect.left + slotRect.width / 2;
+    const startCenterY = slotRect.top - stageRect.top + slotRect.height / 2;
+    const endCenterX = platterRect.left - stageRect.left + platterRect.width / 2;
+    const endCenterY = platterRect.top - stageRect.top + platterRect.height / 2;
 
-    const initialSong = NFC_DISC_SONGS[stateRef.current.activeDiscIdx];
+    const dx = endCenterX - startCenterX;
+    const dy = endCenterY - startCenterY;
+    const scale = platterRect.height / Math.max(1, slotRect.width);
 
-    // Studio Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
-    scene.add(ambientLight);
+    const frameStart = window.requestAnimationFrame(() => {
+      setFlightState({
+        idx: flyingRequest.targetIdx,
+        left: slotRect.left - stageRect.left,
+        top: slotRect.top - stageRect.top,
+        size: slotRect.width,
+        dx,
+        dy,
+        scale,
+        active: false,
+      });
 
-    const keyLight = new THREE.DirectionalLight(0xfff7f0, 2.1);
-    keyLight.position.set(3.2, 4.4, 5);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(initialSong.color, 1.65);
-    rimLight.position.set(-4, -2, 3);
-    scene.add(rimLight);
-
-    const warmGlowLight = new THREE.PointLight(initialSong.glow, 2.3, 9);
-    warmGlowLight.position.set(0, 0.4, 2.4);
-    scene.add(warmGlowLight);
-
-    // =========================================================================
-    // 3D FRIDGE MAGNET VINYL NFC PLAYER (COLOR-MORPHING SHELL & CHASSIS)
-    // =========================================================================
-    const vinylGroup = new THREE.Group();
-    scene.add(vinylGroup);
-
-    // Outer translucent tinted acrylic shell (smoothly morphs color!)
-    const acrylicMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(initialSong.modelShellHex),
-      roughness: 0.12,
-      metalness: 0.06,
-      transmission: 0.58,
-      transparent: true,
-      opacity: 0.9,
-      clearcoat: 1,
-      clearcoatRoughness: 0.08,
-    });
-    const acrylicBox = new THREE.Mesh(
-      new THREE.BoxGeometry(2.65, 2.85, 0.44),
-      acrylicMat
-    );
-    vinylGroup.add(acrylicBox);
-
-    // Inner player chassis (smoothly morphs color between light & dark phonk shells!)
-    const innerMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(initialSong.modelBodyHex),
-      roughness: 0.35,
-      metalness: 0.12,
-    });
-    const innerBody = new THREE.Mesh(
-      new THREE.BoxGeometry(2.4, 2.6, 0.34),
-      innerMat
-    );
-    vinylGroup.add(innerBody);
-
-    // Colored outer accent bezel frame
-    const bezelMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(initialSong.color),
-      roughness: 0.28,
-      metalness: 0.45,
-    });
-    const bezelMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(2.46, 2.66, 0.22),
-      bezelMat
-    );
-    vinylGroup.add(bezelMesh);
-
-    const faceplateTex = createFaceplateTexture();
-    const faceplate = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.34, 2.52),
-      new THREE.MeshStandardMaterial({
-        map: faceplateTex,
-        roughness: 0.35,
-      })
-    );
-    faceplate.position.z = 0.176;
-    vinylGroup.add(faceplate);
-
-    // 4 Corner Metallic Screws/Pins
-    const pinGeo = new THREE.CylinderGeometry(0.054, 0.054, 0.48, 20);
-    const pinMat = new THREE.MeshStandardMaterial({
-      color: 0xd8d0d2,
-      metalness: 0.88,
-      roughness: 0.18,
-    });
-    for (const [px, py] of [
-      [-1.14, 1.24],
-      [1.14, 1.24],
-      [-1.14, -1.24],
-      [1.14, -1.24],
-    ]) {
-      const pin = new THREE.Mesh(pinGeo, pinMat);
-      pin.rotation.x = Math.PI / 2;
-      pin.position.set(px, py, 0);
-      vinylGroup.add(pin);
-    }
-
-    // 3 Tactile Bottom Buttons (accented by active disc color)
-    const btnGeo = new THREE.CylinderGeometry(0.072, 0.072, 0.14, 24);
-    const btnMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(initialSong.color),
-      roughness: 0.28,
-      metalness: 0.35,
-    });
-    [-0.42, 0, 0.42].forEach((bx) => {
-      const btn = new THREE.Mesh(btnGeo, btnMat);
-      btn.rotation.x = Math.PI / 2;
-      btn.position.set(bx, -1.48, 0.04);
-      vinylGroup.add(btn);
+      window.requestAnimationFrame(() => {
+        setFlightState((prev) => (prev ? { ...prev, active: true } : null));
+      });
     });
 
-    // Glowing Ambient LED Halo Ring behind the disc
-    const haloMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(initialSong.glow),
-      transparent: true,
-      opacity: 0.82,
-    });
-    const haloRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.67, 0.036, 16, 64),
-      haloMat
-    );
-    haloRing.position.set(0, 0.12, 0.195);
-    vinylGroup.add(haloRing);
-
-    // Rotating Vinyl Disc Assembly
-    const discAssembly = new THREE.Group();
-    discAssembly.position.set(0, 0.12, 0.25);
-    vinylGroup.add(discAssembly);
-
-    const discBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.63, 0.63, 0.045, 64),
-      new THREE.MeshStandardMaterial({
-        color: 0x121114,
-        roughness: 0.26,
-        metalness: 0.48,
-      })
-    );
-    discBody.rotation.x = Math.PI / 2;
-    discAssembly.add(discBody);
-
-    const grooveMat = new THREE.MeshStandardMaterial({
-      color: 0x2f2d34,
-      roughness: 0.35,
-      metalness: 0.65,
-    });
-    [0.54, 0.47, 0.4, 0.33].forEach((r) => {
-      const groove = new THREE.Mesh(new THREE.TorusGeometry(r, 0.005, 8, 64), grooveMat);
-      groove.position.z = 0.024;
-      discAssembly.add(groove);
-    });
-
-    let currentLabelTex = createDiscLabelTexture(initialSong.color, initialSong.label);
-    const labelMat = new THREE.MeshStandardMaterial({
-      map: currentLabelTex,
-      roughness: 0.32,
-    });
-    const labelMesh = new THREE.Mesh(new THREE.CircleGeometry(0.25, 48), labelMat);
-    labelMesh.position.z = 0.026;
-    discAssembly.add(labelMesh);
-
-    const spindle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.064, 0.064, 0.08, 24),
-      pinMat
-    );
-    spindle.rotation.x = Math.PI / 2;
-    spindle.position.z = 0.025;
-    discAssembly.add(spindle);
-
-    // Pointer drag orbit
-    let isDragging = false;
-    let prevX = 0;
-    let prevY = 0;
-
-    const onPointerDown = (e: PointerEvent) => {
-      isDragging = true;
-      prevX = e.clientX;
-      prevY = e.clientY;
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging) return;
-      const dx = e.clientX - prevX;
-      const dy = e.clientY - prevY;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      stateRef.current.targetRotY = Math.max(
-        -0.95,
-        Math.min(0.95, stateRef.current.targetRotY + dx * 0.008)
-      );
-      stateRef.current.targetRotX = Math.max(
-        -0.55,
-        Math.min(0.55, stateRef.current.targetRotX + dy * 0.008)
-      );
-    };
-    const onPointerUp = () => {
-      isDragging = false;
-    };
-
-    const domEl = renderer.domElement;
-    domEl.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-
-    const onResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || 380;
-      const h = container.clientHeight || 380;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener("resize", onResize);
-
-    // Reusable target Color objects for smooth per-frame lerp transitions
-    const targetShellColor = new THREE.Color(initialSong.modelShellHex);
-    const targetBodyColor = new THREE.Color(initialSong.modelBodyHex);
-    const targetAccentColor = new THREE.Color(initialSong.color);
-    const targetGlowColor = new THREE.Color(initialSong.glow);
-
-    let rafId = 0;
-    let lastDiscApplied = stateRef.current.activeDiscIdx;
-    let spinVelocity = 0.038;
-    const clock = new THREE.Clock();
-
-    const animate = () => {
-      rafId = window.requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      const s = stateRef.current;
-
-      if (lastDiscApplied !== s.activeDiscIdx) {
-        lastDiscApplied = s.activeDiscIdx;
-        const preset = NFC_DISC_SONGS[s.activeDiscIdx];
-        currentLabelTex.dispose();
-        currentLabelTex = createDiscLabelTexture(preset.color, preset.label);
-        labelMat.map = currentLabelTex;
-        labelMat.needsUpdate = true;
-
-        targetShellColor.set(preset.modelShellHex);
-        targetBodyColor.set(preset.modelBodyHex);
-        targetAccentColor.set(preset.color);
-        targetGlowColor.set(preset.glow);
-      }
-
-      // Smoothly interpolate 3D model chassis, bezel, buttons, halo & lighting colors!
-      acrylicMat.color.lerp(targetShellColor, 0.055);
-      innerMat.color.lerp(targetBodyColor, 0.055);
-      bezelMat.color.lerp(targetAccentColor, 0.065);
-      btnMat.color.lerp(targetAccentColor, 0.065);
-      rimLight.color.lerp(targetAccentColor, 0.065);
-      haloMat.color.lerp(targetGlowColor, 0.07);
-      warmGlowLight.color.lerp(targetGlowColor, 0.07);
-
-      const targetSpeed = s.isPlaying ? 0.042 : 0;
-      spinVelocity += (targetSpeed - spinVelocity) * 0.07;
-      discAssembly.rotation.z -= spinVelocity;
-
-      if (s.discDropAnim > 0.005) {
-        s.discDropAnim *= 0.86;
-        discAssembly.position.z = 0.25 + s.discDropAnim * 0.68;
-        discAssembly.scale.setScalar(1 + s.discDropAnim * 0.14);
-      } else {
-        discAssembly.position.z = 0.25;
-        discAssembly.scale.setScalar(1);
-      }
-
-      haloMat.opacity = s.isPlaying ? 0.64 + Math.sin(t * 2.8) * 0.18 : 0.3;
-      vinylGroup.rotation.y +=
-        (s.targetRotY + Math.sin(t * 0.65) * 0.06 - vinylGroup.rotation.y) * 0.08;
-      vinylGroup.rotation.x +=
-        (s.targetRotX + Math.cos(t * 0.45) * 0.03 - vinylGroup.rotation.x) * 0.08;
-      vinylGroup.position.y = Math.sin(t * 1.1) * 0.045;
-
-      renderer.render(scene, camera);
-    };
-
-    animate();
+    const timer = window.setTimeout(() => {
+      setFlightState(null);
+      onLandedRef.current(flyingRequest.targetIdx);
+    }, 540);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      domEl.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("resize", onResize);
-      currentLabelTex.dispose();
-      faceplateTex.dispose();
-      renderer.dispose();
+      window.cancelAnimationFrame(frameStart);
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [flyingRequest]);
+
+  const dockedDisc = dockedDiscIdx !== null ? (discs[dockedDiscIdx] ?? null) : null;
+  const flyingIdx = flightState ? flightState.idx : null;
 
   return (
     <div
-      ref={containerRef}
-      className="w-full h-full cursor-grab active:cursor-grabbing touch-none"
-    />
+      ref={stageRef}
+      className="relative w-full max-w-[540px] flex flex-col items-center gap-4 select-none"
+    >
+      {/* 1. Stationary Real Left-Facing Product Cutout (No Box / No Background) */}
+      <div className="relative w-[250px] sm:w-[278px] aspect-[518/632] shrink-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-player-cutout.png"
+          alt="Magnetic NFC Vinyl Speaker"
+          className="w-full h-full object-contain drop-shadow-[0_28px_46px_rgba(12,20,28,0.44)] pointer-events-none"
+        />
+
+        {/* Exact Centered Platter Target — slightly smaller than silver ring, zero rotation wobble */}
+        <div
+          ref={platterRef}
+          style={{
+            left: "54.15%",
+            top: "45.65%",
+            width: "41.8%",
+            transform: "translate(-50%, -50%) scaleX(0.945)",
+          }}
+          className="absolute aspect-square pointer-events-none"
+        >
+          {dockedDisc && (
+            <VinylDiscVisual
+              disc={dockedDisc}
+              spinning={isPlaying}
+              className="w-full h-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.42)]"
+            />
+          )}
+        </div>
+      </div>
+
+      {/* 2. Previous / Play-Pause / Next Buttons Directly Below Product */}
+      <div className="flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={onPrev}
+          aria-label="Previous NFC disc"
+          className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white grid place-items-center cursor-pointer transition-all hover:bg-white hover:text-[#16202a]"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          onClick={onTogglePlay}
+          aria-label={isPlaying ? "Pause music" : "Play music"}
+          className="w-12 h-12 rounded-full bg-white text-[#16202a] shadow-[0_10px_28px_rgba(12,20,28,0.34)] grid place-items-center cursor-pointer transition-transform hover:scale-105"
+        >
+          {isPlaying ? (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" />
+            </svg>
+          ) : (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="translate-x-[1px]"
+              aria-hidden="true"
+            >
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onNext}
+          aria-label="Next NFC disc"
+          className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white grid place-items-center cursor-pointer transition-all hover:bg-white hover:text-[#16202a]"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+          </svg>
+        </button>
+      </div>
+
+      {/* 3. Aligned Row of 5 Cute Colored NFC Disc Cards with Song Names */}
+      <div className="w-full grid grid-cols-5 max-sm:grid-cols-3 gap-2.5 pt-1">
+        {discs.map((disc, idx) => {
+          const theme = CUTE_DISC_THEMES[disc.id] ?? CUTE_DISC_THEMES.butter;
+          const songText = getDiscShortSong(disc);
+          const isDocked = dockedDiscIdx === idx;
+          const isFlyingThis = flyingIdx === idx;
+          const isActive = isDocked && isPlaying;
+
+          return (
+            <button
+              key={disc.id}
+              type="button"
+              onClick={() => onDiscClick(idx)}
+              title={disc.trackTitle}
+              className="group flex flex-col items-center gap-2 cursor-pointer bg-transparent border-0 p-0"
+            >
+              {/* Circular NFC Disc Tray Slot */}
+              <div
+                ref={(el) => {
+                  slotRefs.current[idx] = el;
+                }}
+                className={`relative w-[60px] h-[60px] sm:w-[66px] sm:h-[66px] rounded-full transition-transform duration-300 ${
+                  !isDocked && !isFlyingThis
+                    ? "group-hover:-translate-y-1.5 group-hover:scale-105"
+                    : ""
+                }`}
+              >
+                <span
+                  className={`absolute inset-0 rounded-full border-2 transition-opacity duration-300 ${
+                    isDocked
+                      ? "border-white/75 bg-[#16222e]/25 opacity-100"
+                      : "border-white/20 opacity-0"
+                  }`}
+                />
+
+                {!isDocked && !isFlyingThis && (
+                  <VinylDiscVisual
+                    disc={disc}
+                    className="w-full h-full drop-shadow-[0_10px_18px_rgba(12,20,28,0.38)]"
+                  />
+                )}
+              </div>
+
+              {/* Song Name Pill Aligned Beneath Disc */}
+              <span
+                className={`w-full px-2 py-1.5 rounded-full border backdrop-blur-md flex items-center justify-center gap-1.5 transition-all ${
+                  isActive
+                    ? "bg-white text-[#16202a] border-white shadow-[0_8px_20px_rgba(12,20,28,0.28)]"
+                    : isDocked
+                      ? "bg-white/25 text-white border-white/60"
+                      : "bg-[#16222e]/45 text-white/90 border-white/20 group-hover:bg-white/18 group-hover:border-white/45"
+                }`}
+              >
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: theme.bgOuter }}
+                />
+                <span className="font-[family-name:var(--font-mono)] text-[0.54rem] font-semibold tracking-[0.03em] truncate">
+                  {songText}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 4. Smooth GPU-Accelerated Flying NFC Disc Overlay (Tray -> Exact Player Platter) */}
+      {flightState && (
+        <div
+          style={{
+            left: `${flightState.left}px`,
+            top: `${flightState.top}px`,
+            width: `${flightState.size}px`,
+            height: `${flightState.size}px`,
+            transform: flightState.active
+              ? `translate3d(${flightState.dx}px, ${flightState.dy}px, 0) scaleX(${
+                  flightState.scale * 0.945
+                }) scaleY(${flightState.scale}) rotate(360deg)`
+              : "translate3d(0px, 0px, 0) scale(1) rotate(0deg)",
+            transition: "transform 530ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+          className="absolute z-30 pointer-events-none"
+        >
+          <VinylDiscVisual
+            disc={discs[flightState.idx] ?? HERO_NFC_DISCS[flightState.idx]}
+            className="w-full h-full drop-shadow-[0_18px_30px_rgba(12,20,28,0.5)]"
+          />
+        </div>
+      )}
+    </div>
   );
 }

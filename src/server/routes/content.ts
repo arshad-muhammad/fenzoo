@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getLocalStoreSettings } from "../db/localStore.js";
 import {
   queryArticleBySlug,
   queryArticles,
@@ -8,6 +9,10 @@ import {
 } from "../db/queries.js";
 
 export const contentRouter = Router();
+
+contentRouter.get("/store-settings", (_req, res) => {
+  res.json({ ok: true, settings: getLocalStoreSettings() });
+});
 
 contentRouter.get("/articles", async (_req, res) => {
   const articles = await queryArticles();

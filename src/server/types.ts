@@ -84,3 +84,36 @@ export interface CartDto {
   itemCount: number;
   totalPrice: number;
 }
+
+export type OrderStatus =
+  | "pending"
+  | "packed"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+export interface AdminOrderDto {
+  id: string;
+  orderNumber: string;
+  cartId: string | null;
+  customerEmail: string | null;
+  note: string;
+  totalPrice: number;
+  currencyCode: string;
+  status: OrderStatus;
+  items: CartItemDto[];
+  createdAt: string;
+}
+
+export interface CreateProductInput {
+  title: string;
+  handle?: string;
+  vendor: string;
+  description: string;
+  priceInr: number;
+  compareAtPriceInr?: number | null;
+  imageUrl: string;
+  collectionHandle: string;
+  optionName?: string;
+  optionValues?: string[];
+}

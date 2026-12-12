@@ -2,16 +2,20 @@ import crypto from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { pool } from "./pool.js";
 import type {
+  AdminOrderDto,
   Article,
   CartDto,
   CartItemDto,
   Collection,
+  CreateProductInput,
+  OrderStatus,
   Product,
   ProductImage,
   ProductOption,
   ProductVariant,
   StaticPage,
 } from "../types.js";
+import { buildProductFromInput } from "./localStore.js";
 
 interface ProductRow extends RowDataPacket {
   id: string;
@@ -508,4 +512,187 @@ export async function saveContactMessage(input: {
     [input.name, input.email, input.phone || null, input.message]
   );
   return res.insertId;
+}
+
+// --- Admin Orders & Product Listing Queries ---
+
+interface OrderRow extends RowDataPacket {
+  id: string;
+  order_number: string;
+  cart_id: string | null;
+  customer_email: string | null;
+  note: string;
+  total_price: number;
+  currency_code: string;
+  status?: string | null;
+  items_json: string | CartItemDto[];
+  created_at: Date | string;
+}
+
+async function ensureOrdersStatusColumn(): Promise<void> {
+  try {
+    await pool.query(
+      "ALTER TABLE orders ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'pending'"
+    );
+  } catch {
+    // Column already exists or insufficient privilege; ignore
+  }
+}
+
+export async function queryOrders(): Promise<AdminOrderDto[]> {
+  await ensureOrdersStatusColumn();
+  const [rows] = await pool.query<OrderRow[]>(
+    "SELECT * FROM orders ORDER BY created_at DESC"
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    orderNumber: row.order_number,
+    cartId: row.cart_id,
+    customerEmail: row.customer_email,
+    note: row.note || "",
+    totalPrice: row.total_price,
+    currencyCode: row.currency_code || "EUR",
+    status: (row.status as OrderStatus) || "pending",
+    items: parseJsonField<CartItemDto[]>(row.items_json),
+    createdAt:
+      row.created_at instanceof Date
+        ? row.created_at.toISOString()
+        : String(row.created_at),
+  }));
+}
+
+export async function updateOrderStatusInDb(
+  orderId: string,
+  status: OrderStatus
+): Promise<boolean> {
+  await ensureOrdersStatusColumn();
+  const [res] = await pool.query<ResultSetHeader>(
+    "UPDATE orders SET status = ? WHERE id = ? OR order_number = ?",
+    [status, orderId, orderId]
+  );
+  return res.affectedRows > 0;
+}
+
+export async function insertStandaloneOrderInDb(input: {
+  orderNumber?: string;
+  customerEmail?: string | null;
+  note?: string;
+  totalPrice: number;
+  currencyCode?: string;
+  items: CartItemDto[];
+}): Promise<AdminOrderDto> {
+  await ensureOrdersStatusColumn();
+  const id = `ord_${crypto.randomUUID()}`;
+  const orderNumber =
+    input.orderNumber || `FNZ-${Math.floor(100000 + Math.random() * 900000)}`;
+  await pool.query(
+    `INSERT INTO orders (id, order_number, cart_id, customer_email, note, total_price, currency_code, status, items_json)
+     VALUES (?, ?, NULL, ?, ?, ?, ?, 'pending', ?)`,
+    [
+      id,
+      orderNumber,
+      input.customerEmail || null,
+      input.note || "",
+      input.totalPrice,
+      input.currencyCode || "EUR",
+      JSON.stringify(input.items),
+    ]
+  );
+  return {
+    id,
+    orderNumber,
+    cartId: null,
+    customerEmail: input.customerEmail ?? null,
+    note: input.note || "",
+    totalPrice: input.totalPrice,
+    currencyCode: input.currencyCode || "EUR",
+    status: "pending",
+    items: input.items,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export async function insertAdminProduct(input: CreateProductInput): Promise<Product> {
+  const product = buildProductFromInput(input);
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query(
+      `INSERT INTO products (id, handle, title, vendor, description, available, price, compare_at_price, has_only_default_variant, bestseller_rank, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        product.id,
+        product.handle,
+        product.title,
+        product.vendor,
+        product.description,
+        1,
+        product.price,
+        product.compareAtPrice,
+        product.hasOnlyDefaultVariant ? 1 : 0,
+        null,
+        new Date().toISOString().slice(0, 19).replace("T", " "),
+      ]
+    );
+
+    for (let i = 0; i < product.media.length; i++) {
+      const img = product.media[i];
+      await conn.query(
+        `INSERT INTO product_images (product_id, url, alt_text, sort_order) VALUES (?, ?, ?, ?)`,
+        [product.id, img.url, img.altText, i]
+      );
+    }
+
+    for (let i = 0; i < product.options.length; i++) {
+      const opt = product.options[i];
+      await conn.query(
+        `INSERT INTO product_options (product_id, name, values_json, sort_order) VALUES (?, ?, ?, ?)`,
+        [product.id, opt.name, JSON.stringify(opt.values), i]
+      );
+    }
+
+    for (const v of product.variants) {
+      await conn.query(
+        `INSERT INTO product_variants (id, product_id, title, available, price, compare_at_price, options_json) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          v.id,
+          product.id,
+          v.title,
+          v.available ? 1 : 0,
+          v.price,
+          v.compareAtPrice,
+          JSON.stringify(v.options),
+        ]
+      );
+    }
+
+    const [cols] = await conn.query<CollectionRow[]>(
+      `SELECT id, handle FROM collections WHERE handle IN (${product.collections
+        .map(() => "?")
+        .join(",")})`,
+      product.collections
+    );
+    for (const col of cols) {
+      await conn.query(
+        `INSERT IGNORE INTO collection_products (collection_id, product_id, sort_order) VALUES (?, ?, 99)`,
+        [col.id, product.id]
+      );
+    }
+
+    await conn.commit();
+    return product;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function deleteAdminProduct(productId: string): Promise<boolean> {
+  const [res] = await pool.query<ResultSetHeader>(
+    "DELETE FROM products WHERE id = ?",
+    [productId]
+  );
+  return res.affectedRows > 0;
 }

@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -15,7 +16,7 @@ import { availableCountries } from "@/lib/theme-config";
 import type { CartItem, CartState, CountryLocale } from "@/lib/types";
 
 const CART_STORAGE_KEY = "fenzo_holiday_cart_v1";
-const LOCALE_STORAGE_KEY = "fenzo_holiday_locale_v1";
+const LOCALE_STORAGE_KEY = "fenzo_holiday_locale_v2";
 
 const EMPTY_CART: CartState = {
   items: [],
@@ -115,11 +116,18 @@ interface AddToCartInput {
   };
 }
 
+export interface NfcTrackSetting {
+  trackTitle?: string;
+  presetId?: string;
+  audioUrl?: string;
+}
+
 interface StoreContextValue {
   cart: CartState;
   isDrawerOpen: boolean;
   isSyncing: boolean;
   country: CountryLocale;
+  nfcTracks: Record<string, NfcTrackSetting>;
   setCountryByCode: (isoCode: string) => void;
   formatMoney: (centsUsd: number) => string;
   openDrawer: () => void;
@@ -142,6 +150,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [nfcTracks, setNfcTracks] = useState<Record<string, NfcTrackSetting>>({});
   const noteTimerRef = useRef<number | null>(null);
 
   const { cart, country } = snapshot;
@@ -151,6 +160,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (found) {
       updateSnapshot((prev) => ({ ...prev, country: found }));
     }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/store-settings", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            ok?: boolean;
+            settings?: {
+              countryIso?: string;
+              nfcTracks?: Record<string, NfcTrackSetting>;
+            };
+          } | null
+        ) => {
+          if (!active || !data?.ok || !data.settings) return;
+          if (data.settings.nfcTracks) {
+            setNfcTracks(data.settings.nfcTracks);
+          }
+          if (data.settings.countryIso) {
+            const found = availableCountries.find(
+              (c) => c.isoCode === data.settings!.countryIso
+            );
+            if (found) {
+              updateSnapshot((prev) =>
+                prev.country.isoCode === found.isoCode
+                  ? prev
+                  : { ...prev, country: found }
+              );
+            }
+          }
+        }
+      )
+      .catch(() => {
+        // ignore standalone static mode
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const formatMoney = useCallback(
@@ -369,13 +418,53 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             }
           }
         } catch {
-          // fall through to standalone
+          // fall through to standalone order persistence
         }
       }
+
+      // Record standalone order via /api/admin/orders so it appears in local-admin
+      const fallbackOrderNumber = `FNZ-${Math.floor(100000 + Math.random() * 900000)}`;
+      try {
+        const res = await fetch("/api/admin/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderNumber: fallbackOrderNumber,
+            customerEmail: email || null,
+            note: cart.note,
+            totalPrice: cart.totalPrice,
+            currencyCode: country.currencyCode,
+            items: cart.items.map((item, idx) => ({
+              key: item.key,
+              lineId: item.lineId ?? String(idx + 1),
+              variantId: item.variantId,
+              productId: item.productId,
+              handle: item.handle,
+              title: item.title,
+              variantTitle: item.variantTitle,
+              price: item.price,
+              quantity: item.quantity,
+              image: item.image,
+              url: item.url,
+            })),
+          }),
+        });
+        if (res.ok) {
+          const created = (await res.json()) as {
+            ok: boolean;
+            order?: { orderNumber: string };
+          };
+          clearCart();
+          return { orderNumber: created.order?.orderNumber || fallbackOrderNumber };
+        }
+      } catch {
+        // ignore network failure in offline static mode
+      }
+
       clearCart();
-      return {};
+      return { orderNumber: fallbackOrderNumber };
     },
-    [cart.checkoutUrl, cart.id, clearCart]
+    [cart.checkoutUrl, cart.id, cart.items, cart.note, cart.totalPrice, clearCart, country.currencyCode]
   );
 
   const value = useMemo(
@@ -384,6 +473,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       isDrawerOpen,
       isSyncing,
       country,
+      nfcTracks,
       setCountryByCode,
       formatMoney,
       openDrawer,
@@ -400,6 +490,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       isDrawerOpen,
       isSyncing,
       country,
+      nfcTracks,
       setCountryByCode,
       formatMoney,
       openDrawer,

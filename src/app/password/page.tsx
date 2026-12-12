@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { themeSettings } from "@/lib/theme-config";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function PasswordPage() {
   const router = useRouter();
@@ -25,7 +25,7 @@ export default function PasswordPage() {
         className="fenzo-container min-h-[70dvh] grid place-content-center justify-items-center text-center gap-5"
         data-reveal="up"
       >
-        <span className="eyebrow">{themeSettings.brandName}</span>
+        <BrandLogo variant="crest" size="lg" />
         <h1>Our holiday atelier opens soon</h1>
         <p className="text-[var(--color-ink-muted)] max-w-[44ch]">
           Enter using password to preview the seasonal release.

@@ -114,3 +114,36 @@ export type CollectionSortOption =
   | "price-ascending"
   | "price-descending"
   | "created-descending";
+
+export type OrderStatus =
+  | "pending"
+  | "packed"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+export interface AdminOrder {
+  id: string;
+  orderNumber: string;
+  cartId: string | null;
+  customerEmail: string | null;
+  note: string;
+  totalPrice: number;
+  currencyCode: string;
+  status: OrderStatus;
+  items: CartItem[];
+  createdAt: string;
+}
+
+export interface CreateProductPayload {
+  title: string;
+  handle?: string;
+  vendor: string;
+  description: string;
+  priceInr: number;
+  compareAtPriceInr?: number | null;
+  imageUrl: string;
+  collectionHandle: string;
+  optionName?: string;
+  optionValues?: string[];
+}

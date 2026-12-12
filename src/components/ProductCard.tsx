@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/context/StoreContext";
+import { cloudinaryUrl } from "@/lib/cloudinary";
 import { messages } from "@/lib/theme-config";
 import type { Product } from "@/lib/types";
 
@@ -42,7 +43,7 @@ export function ProductCard({
           variantTitle:
             defaultVariant.title === "Default Title" ? "" : defaultVariant.title,
           price: defaultVariant.price,
-          image: primaryImage?.url ?? null,
+          image: primaryImage?.url ? cloudinaryUrl(primaryImage.url, { width: 320 }) : null,
         },
       });
     } finally {
@@ -52,7 +53,7 @@ export function ProductCard({
 
   return (
     <article
-      className="product-card flex flex-col gap-[0.85rem]"
+      className="product-card flex flex-col gap-2.5"
       data-reveal="clip"
       style={{ "--reveal-delay": `${delay}ms` } as React.CSSProperties}
     >
@@ -65,7 +66,7 @@ export function ProductCard({
           {primaryImage ? (
             <>
               <Image
-                src={primaryImage.url}
+                src={cloudinaryUrl(primaryImage.url, { width: 800 })}
                 alt={primaryImage.altText || product.title}
                 width={800}
                 height={1000}
@@ -73,7 +74,7 @@ export function ProductCard({
               />
               {secondaryImage && (
                 <Image
-                  src={secondaryImage.url}
+                  src={cloudinaryUrl(secondaryImage.url, { width: 800 })}
                   alt={secondaryImage.altText || product.title}
                   width={800}
                   height={1000}
@@ -82,18 +83,18 @@ export function ProductCard({
               )}
             </>
           ) : (
-            <div className="w-full h-full bg-[var(--color-surface-alt)]" />
+            <div className="w-full h-full bg-[var(--color-card-ice)]" />
           )}
         </Link>
 
         {(!product.available || onSale) && (
-          <div className="absolute top-[0.85rem] left-[0.85rem] pointer-events-none">
+          <div className="absolute top-2.5 left-2.5 pointer-events-none">
             {!product.available ? (
-              <span className="inline-flex items-center px-[0.72rem] py-[0.3rem] rounded-full text-[0.68rem] font-semibold tracking-[0.08em] uppercase bg-[rgba(25,9,12,0.78)] text-white">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] font-[family-name:var(--font-mono)] text-[0.6rem] font-semibold tracking-[0.1em] uppercase bg-[#16202a]/85 text-white">
                 {messages.product.soldOut}
               </span>
             ) : (
-              <span className="inline-flex items-center px-[0.72rem] py-[0.3rem] rounded-full text-[0.68rem] font-semibold tracking-[0.08em] uppercase bg-[var(--color-primary)] text-white">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] font-[family-name:var(--font-mono)] text-[0.6rem] font-semibold tracking-[0.1em] uppercase bg-[#16202a]/85 text-white">
                 {messages.product.sale}
               </span>
             )}
@@ -116,29 +117,25 @@ export function ProductCard({
 
       <div className="grid gap-1">
         {showVendor && product.vendor && (
-          <span className="text-[0.7rem] tracking-[0.12em] uppercase text-[var(--color-ink-muted)]">
+          <span className="mono-meta !text-[0.6rem] text-white/60">
             {product.vendor}
           </span>
         )}
         <div className="flex justify-between items-baseline gap-3">
-          <h3 className="font-[family-name:var(--font-body)] text-[0.94rem] font-medium leading-[1.35] tracking-[-0.01em]">
+          <h3 className="!font-[family-name:var(--font-mono)] !text-[0.76rem] !font-medium leading-[1.3] tracking-[0.04em] uppercase text-white">
             <Link
               href={`/products/${product.handle}`}
-              className="hover:text-[var(--color-primary)] transition-colors"
+              className="hover:text-[var(--color-accent)] transition-colors"
             >
               {product.title}
             </Link>
           </h3>
-          <div className="flex items-baseline gap-[0.45rem] text-[0.9rem] whitespace-nowrap">
-            <span
-              className={`font-semibold ${
-                onSale ? "text-[var(--color-primary)]" : "text-[var(--color-ink)]"
-              }`}
-            >
+          <div className="flex items-baseline gap-2 font-[family-name:var(--font-mono)] text-[0.78rem] whitespace-nowrap">
+            <span className="font-semibold text-white">
               {formatMoney(product.price)}
             </span>
             {onSale && product.compareAtPrice && (
-              <s className="text-[var(--color-ink-muted)] text-[0.82rem]">
+              <s className="text-white/55 text-[0.68rem]">
                 {formatMoney(product.compareAtPrice)}
               </s>
             )}

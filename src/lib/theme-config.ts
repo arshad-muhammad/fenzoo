@@ -2,20 +2,20 @@ import type { CountryLocale, NavLink } from "./types";
 
 export const themeSettings = {
   brandName: "FENZO",
-  colorBackground: "#FCFBF9",
-  colorSurface: "#FFFFFF",
-  colorSurfaceAlt: "#F6EFEF",
-  colorText: "#19090C",
-  colorTextMuted: "#6E565A",
-  colorPrimary: "#6D0D1D",
-  colorAccent: "#9A1628",
-  colorGold: "#B32336",
-  colorBorder: "#EBDCDD",
+  colorBackground: "#516476",
+  colorSurface: "#425466",
+  colorSurfaceAlt: "#485A6C",
+  colorText: "#F5F8FB",
+  colorTextMuted: "#C5D3E0",
+  colorPrimary: "#1B2A38",
+  colorAccent: "#9CC2E6",
+  colorGold: "#E2EDF7",
+  colorBorder: "rgba(255, 255, 255, 0.18)",
   headingScale: 100,
   bodyScale: 100,
   pageWidth: 1380,
-  buttonRadius: 40,
-  cardRadius: 20,
+  buttonRadius: 10,
+  cardRadius: 4,
   enableAnimations: true,
   enableScrollProgress: true,
   enableCartDrawer: true,
@@ -24,18 +24,16 @@ export const themeSettings = {
 } as const;
 
 export const mainNavigation: NavLink[] = [
-  { title: "Shop All", url: "/collections/all" },
+  { title: "Catalog", url: "/collections/all" },
   { title: "Vinyl Speaker", url: "/products/vinnys-fridge-magnet-vinyl-speaker" },
   { title: "Tree Lamp", url: "/products/calandis-christmas-tree-projection-lamp" },
-  { title: "Bundles", url: "/collections/collector-gift-sets" },
   { title: "Journal", url: "/blogs/journal" },
 ];
 
 export const footerShopLinks: NavLink[] = [
-  { title: "Shop All Drops", url: "/collections/all" },
+  { title: "All Products", url: "/collections/all" },
   { title: "Fridge Magnet Vinyl Speaker", url: "/products/vinnys-fridge-magnet-vinyl-speaker" },
   { title: "Christmas Tree Projection Lamp", url: "/products/calandis-christmas-tree-projection-lamp" },
-  { title: "Cozy Desk Bundles", url: "/collections/collector-gift-sets" },
   { title: "All Collections", url: "/collections" },
 ];
 
@@ -48,11 +46,11 @@ export const footerCareLinks: NavLink[] = [
 ];
 
 export const availableCountries: CountryLocale[] = [
-  { isoCode: "IN", name: "India", currencyCode: "INR", symbol: "₹", rateFromBase: 1 },
-  { isoCode: "US", name: "United States", currencyCode: "USD", symbol: "$", rateFromBase: 0.012 },
-  { isoCode: "GB", name: "United Kingdom", currencyCode: "GBP", symbol: "£", rateFromBase: 0.0095 },
   { isoCode: "FR", name: "Europe", currencyCode: "EUR", symbol: "€", rateFromBase: 0.011 },
+  { isoCode: "GB", name: "United Kingdom", currencyCode: "GBP", symbol: "£", rateFromBase: 0.0095 },
+  { isoCode: "US", name: "United States", currencyCode: "USD", symbol: "$", rateFromBase: 0.012 },
   { isoCode: "CA", name: "Canada", currencyCode: "CAD", symbol: "CA$", rateFromBase: 0.016 },
+  { isoCode: "IN", name: "India", currencyCode: "INR", symbol: "₹", rateFromBase: 1 },
 ];
 
 export const messages = {
@@ -68,49 +66,70 @@ export const messages = {
     menu: "Menu",
   },
   hero: {
-    proofText: "5.0 ★ Rated · Viral NFC Vinyl & Festive Projection",
-    headingLead: "Spin the disc.",
-    headingAccent: "Light the room.",
-    subheading:
-      "Tap an NFC vinyl disc onto the magnetic player for instant rotating playback—or bend the glowing Christmas Tree Projection Lamp onto any desk.",
-    primaryLabel: "Shop Vinyl Speaker",
-    secondaryLabel: "Explore Tree Lamp",
+    seriesTag: "[ SERIES: EDITION 01 // TACTILE NFC AUDIO ]",
+    titleTop: "VINYL SPEAKER",
+    titleBottom: "SERIES 01™",
+    clarityLine:
+      "Magnetic mini vinyl player. Drop any of 9 NFC discs to spin, glow & play instantly.",
+    ctaLabel: "ADD TO BAG",
     perkOne: "9 NFC Discs Included",
-    perkTwo: "Warm Ambient LED",
-    perkThree: "Free Express Shipping",
-    dropBadge: "Interactive 3D Stage",
-    leadKicker: "Now Spinning",
+    perkTwo: "Magnetic Fridge & Desk Mount",
+    perkThree: "64MB Storage · USB-C",
   },
-  showcase: {
-    eyebrow: "Viral Drops",
-    heading: "Two viral gifts. Five ways to style them.",
-    subheading:
-      "Drag or scroll through our rotating NFC vinyl speaker, festive tree projector, and expansion disc packs.",
+  collectionBand: {
+    heading: "THE COLLECTION",
+    metaLines: ["[ 02 SIGNATURE OBJECTS ]", "[ SERIES_01 ]", "[ AUDIO & PROJECTION ]"],
+    tagLines: [
+      "01 / MAGNETIC NFC VINYL SPEAKER",
+      "02 / CHRISTMAS TREE PROJECTION LAMP",
+    ],
+    filterLabel: "EXPLORE ALL",
+    spotlightName: "TREE LAMP™",
+    spotlightCta: "ADD TO BAG",
+  },
+  manifesto: {
+    leftCopy: [
+      "FENZO WAS BORN FOR",
+      "TACTILE RITUALS, NOT",
+      "JUST BACKGROUND NOISE",
+    ],
+    protocolTag: "[ PROTOCOL: EDITION_01 ]",
+    rightCopy: ["FOR THOSE WHO", "CURATE THEIR SPACE"],
+    headlineLines: ["BUILT FOR SOUND", "MADE TO GLOW", "CRAFTED TO GIFT"],
+    copyrightLine: "©2026 FENZO ATELIER",
+    rightsLine: "ALL RIGHTS RESERVED",
   },
   featuredCollection: {
-    eyebrow: "Trending Right Now",
-    heading: "Featured holiday tech & decor",
-    subheading: "Up to 50% off launch drops—ships within 24 hours.",
+    eyebrow: "SERIES 01",
+    heading: "NEW COLLECTION",
+    subheading: "Tactile NFC vinyl audio & warm LED projection gifts—ships within 24 hours.",
     viewAll: "View all products",
   },
+  showcase: {
+    eyebrow: "Series 01",
+    heading: "Two signature objects. Five ways to style them.",
+    subheading:
+      "Explore our rotating NFC vinyl speaker, festive tree projector, and expansion disc packs.",
+  },
   giftCategories: {
-    eyebrow: "Curated Edits",
-    heading: "Shop by vibe",
+    eyebrow: "CURATED EDITS",
+    heading: "SHOP BY EDITION",
   },
   crimsonBanner: {
-    eyebrow: "VIP Drop Alerts",
-    heading: "Unlock early restocks & extra NFC disc packs.",
+    eyebrow: "VIP DROP ALERTS",
+    heading: "UNLOCK EARLY RESTOCKS & EXTRA NFC DISCS.",
     subheading:
-      "Join our dispatch list for priority holiday shipping alerts and exclusive bundle codes.",
+      "Join our dispatch list for priority shipping alerts and exclusive bundle drops.",
     kineticText: "FENZO · VINYL · PROJECTION ·",
     emailPlaceholder: "Enter your email address",
-    submit: "Join the list",
+    submit: "JOIN LIST",
     success: "You're on the list! Watch your inbox for exclusive bundle drops.",
   },
   cart: {
     title: "Your gift bag",
     emptyTitle: "Your gift bag is empty",
-    emptySubtitle: "Add our Rotating NFC Vinyl Speaker or Christmas Tree Projection Lamp to get started.",
+    emptySubtitle:
+      "Add our Rotating NFC Vinyl Speaker or Christmas Tree Projection Lamp to get started.",
     continueShopping: "Browse products",
     subtotal: "Subtotal",
     taxesAndShipping: "Taxes calculated at checkout · Free express shipping included",
@@ -131,7 +150,7 @@ export const messages = {
     added: "Added to bag",
     soldOut: "Sold out",
     quickAdd: "Quick add",
-    sale: "Save up to 50%",
+    sale: "DROP SAVINGS",
     quantity: "Quantity",
     shippingTitle: "24h Express Dispatch & Warranty",
     shippingBody:
@@ -142,7 +161,7 @@ export const messages = {
   },
   footer: {
     brandSummary:
-      "Viral tactile audio and warm ambient lighting gifts—engineered to spin, glow, and delight.",
+      "Tactile NFC audio and warm ambient lighting objects—engineered to spin, glow, and delight.",
     menuOneTitle: "Shop",
     menuTwoTitle: "Support",
     countryLabel: "Country / currency",

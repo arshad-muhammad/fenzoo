@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useStore } from "@/context/StoreContext";
+import { cloudinaryUrl } from "@/lib/cloudinary";
 import { messages, themeSettings } from "@/lib/theme-config";
 
 export function CartDrawer() {
@@ -101,7 +103,7 @@ export function CartDrawer() {
               className="h-full rounded-full transition-[width] duration-700 ease-[var(--ease-expo)]"
               style={{
                 width: `${shippingPct}%`,
-                background: "linear-gradient(90deg, var(--color-primary), var(--color-gold))",
+                background: "linear-gradient(90deg, #9cc2e6, #ffffff)",
               }}
             />
           </div>
@@ -127,7 +129,8 @@ export function CartDrawer() {
               </button>
             </div>
           ) : cart.items.length === 0 ? (
-            <div className="text-center py-14 px-4 grid gap-3 justify-items-center">
+            <div className="text-center py-14 px-4 grid gap-3.5 justify-items-center">
+              <BrandLogo variant="crest" size="sm" />
               <h3>{messages.cart.emptyTitle}</h3>
               <p className="text-[var(--color-ink-muted)] text-[0.92rem] max-w-[24ch]">
                 {messages.cart.emptySubtitle}
@@ -144,7 +147,7 @@ export function CartDrawer() {
               >
                 {item.image ? (
                   <Image
-                    src={item.image}
+                    src={cloudinaryUrl(item.image, { width: 200 })}
                     alt={item.title}
                     width={76}
                     height={94}

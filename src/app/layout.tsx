@@ -1,15 +1,31 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Manrope } from "next/font/google";
+import { Bebas_Neue, IBM_Plex_Mono, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { StorefrontShell } from "@/components/StorefrontShell";
 import { StoreProvider } from "@/context/StoreContext";
 import { themeSettings } from "@/lib/theme-config";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
+const nexaHeavy = localFont({
+  src: "../../public/fonts/Fontfabric-NexaHeavy.otf",
+  weight: "400",
+  style: "normal",
+  variable: "--font-nexa-heavy",
+  display: "swap",
+});
+
+const bebasNeue = Bebas_Neue({
   weight: "400",
   subsets: ["latin"],
-  variable: "--font-instrument-serif",
+  variable: "--font-bebas-neue",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  variable: "--font-plex-mono",
   display: "swap",
 });
 
@@ -22,11 +38,11 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: `${themeSettings.brandName} — Holiday Atelier`,
+    default: `${themeSettings.brandName} — Series 01 Tactile Audio & Lighting`,
     template: `%s – ${themeSettings.brandName}`,
   },
   description:
-    "Curated winter objects, signature gifts, and seasonal keepsakes wrapped in burgundy silk.",
+    "Magnetic NFC Vinyl Speaker & Warm LED Projection Lamp. Tactile sound and atmospheric light engineered for your space.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -34,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-animations={String(themeSettings.enableAnimations)}
-      className={`${instrumentSerif.variable} ${manrope.variable}`}
+      className={`${nexaHeavy.variable} ${bebasNeue.variable} ${ibmPlexMono.variable} ${manrope.variable}`}
     >
       <body>
         <StoreProvider>

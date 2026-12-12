@@ -30,6 +30,12 @@
 .env*
 !.env.example
 
+# local fallback store
+/.data/
+
+# local-only admin console (never push to GitHub)
+/local-admin/
+
 # vercel
 .vercel
 

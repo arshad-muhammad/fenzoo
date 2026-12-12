@@ -98,7 +98,8 @@ CREATE TABLE IF NOT EXISTS orders (
   customer_email VARCHAR(255) NULL,
   note TEXT NOT NULL,
   total_price INT NOT NULL,
-  currency_code VARCHAR(8) NOT NULL DEFAULT 'USD',
+  currency_code VARCHAR(8) NOT NULL DEFAULT 'INR',
+  status VARCHAR(32) NOT NULL DEFAULT 'pending',
   items_json JSON NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

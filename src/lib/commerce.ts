@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { sortProducts } from "./catalog-utils";
 import { mockArticles, mockCollections, mockPages, mockProducts } from "./mock-data";
 import {
@@ -36,6 +36,7 @@ async function fetchFromExpress<T>(path: string): Promise<T | null> {
 
 export async function getProducts(): Promise<Product[]> {
   "use cache";
+  cacheTag("catalog");
   cacheLife("minutes");
   const expressData = await fetchFromExpress<{ products: Product[] }>("/products");
   if (expressData?.products?.length) {
@@ -55,6 +56,7 @@ export async function getProducts(): Promise<Product[]> {
 
 export async function getProductByHandle(handle: string): Promise<Product | null> {
   "use cache";
+  cacheTag("catalog");
   cacheLife("minutes");
   const expressData = await fetchFromExpress<{ product: Product }>(
     `/products/${encodeURIComponent(handle)}`
@@ -76,6 +78,7 @@ export async function getProductByHandle(handle: string): Promise<Product | null
 
 export async function getCollections(): Promise<Collection[]> {
   "use cache";
+  cacheTag("catalog");
   cacheLife("minutes");
   const expressData = await fetchFromExpress<{ collections: Collection[] }>(
     "/collections"
@@ -100,6 +103,7 @@ export async function getCollectionWithProducts(
   sort: CollectionSortOption = "manual"
 ): Promise<{ collection: Collection; products: Product[] } | null> {
   "use cache";
+  cacheTag("catalog");
   cacheLife("minutes");
   const expressData = await fetchFromExpress<{
     collection: Collection;
