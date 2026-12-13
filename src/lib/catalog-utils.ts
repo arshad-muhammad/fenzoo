@@ -1,4 +1,3 @@
-import { mockProducts } from "./mock-data";
 import type { CollectionSortOption, Product } from "./types";
 
 export function sortProducts(
@@ -27,9 +26,10 @@ export function sortProducts(
 }
 
 export function findVariantById(
-  variantId: string
+  variantId: string,
+  products: Product[] = []
 ): { product: Product; variantId: string } | null {
-  for (const product of mockProducts) {
+  for (const product of products) {
     const variant = product.variants.find((v) => v.id === variantId);
     if (variant) {
       return { product, variantId: variant.id };

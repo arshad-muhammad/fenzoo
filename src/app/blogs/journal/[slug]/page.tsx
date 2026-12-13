@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
 import { getArticleBySlugLive, getArticles } from "@/lib/commerce";
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildPageMetadata,
+} from "@/lib/seo";
 
 export function generateStaticParams() {
   return getArticles().map((a) => ({ slug: a.slug }));
@@ -16,7 +22,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = await getArticleBySlugLive(slug);
   if (!article) return { title: "Article Not Found" };
-  return { title: article.title, description: article.excerpt };
+  return buildPageMetadata({
+    title: article.title,
+    description: article.excerpt,
+    path: `/blogs/journal/${article.slug}`,
+    image: article.image?.url ?? null,
+    type: "article",
+  });
 }
 
 export default async function ArticlePage({
@@ -30,7 +42,18 @@ export default async function ArticlePage({
 
   return (
     <article className="section-pad">
-      <div className="fenzo-container max-w-[820px] grid gap-5 justify-items-start" data-reveal="up">
+      <JsonLd data={buildArticleSchema(article)} />
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Journal", path: "/blogs/journal" },
+          { name: article.title, path: `/blogs/journal/${article.slug}` },
+        ])}
+      />
+      <div
+        className="fenzo-container max-w-[820px] grid gap-5 justify-items-start"
+        data-reveal="up"
+      >
         <Link href="/blogs/journal" className="btn btn--ghost">
           Back to journal
         </Link>
@@ -55,7 +78,7 @@ export default async function ArticlePage({
           </div>
         )}
 
-        <div className="grid gap-4 text-[var(--color-ink-muted)]">
+        <div className="grid gap-4 text-[var(--color-ink-muted)] leading-relaxed">
           {article.content.map((p, i) => (
             <p key={i}>{p}</p>
           ))}

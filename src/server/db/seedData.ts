@@ -158,11 +158,11 @@ export const seedArticles: Article[] = [
     title: "How NFC Mini Vinyl Discs Trigger Instant Playback",
     publishedAt: "2026-12-04 09:00:00",
     excerpt:
-      "Drop a miniature disc onto the magnetic turntable and hear your track spin up automatically—no phone pairing required.",
+      "Drop a miniature disc onto the magnetic turntable and hear your track spin up automatically with zero phone pairing required.",
     content: [
-      "Streaming playlists are effortless, yet they rarely feel physical. The Fridge Magnet Vinyl Speaker brings back the tactile ceremony of choosing a record—shrunk down into a palm-sized clear acrylic cube.",
+      "Streaming playlists are effortless, yet they rarely feel physical. The Fridge Magnet Vinyl Speaker brings back the tactile ceremony of choosing a record, shrunk down into a palm-sized clear acrylic cube.",
       "Each of the 9 color-coded vinyl discs houses a passive NFC tag. Place a disc onto the central spindle, and the player reads the disc instantly, spins the platter, illuminates its warm ambient border, and plays from 64MB of onboard storage.",
-      "Stick it to your refrigerator, locker, or set it beside your keyboard—its rechargeable battery keeps the music spinning anywhere.",
+      "Stick it to your refrigerator, locker, or set it beside your keyboard. Its rechargeable battery keeps the music spinning anywhere.",
     ],
     image: {
       url: "/images/hero-vinyl-speaker-v2.jpg",
@@ -194,7 +194,7 @@ export const seedPages: StaticPage[] = [
     title: "Tactile audio & warm festive lighting.",
     paragraphs: [
       "FENZO curates viral, gift-ready desk and home gadgets designed to feel playful, physical, and memorable.",
-      "Our two signature winter releases—the Rotating NFC Fridge Magnet Vinyl Speaker and the Flexible Christmas Tree Projection Lamp—ship worldwide with 24-hour dispatch.",
+      "Our two signature releases, the Rotating NFC Fridge Magnet Vinyl Speaker and the Flexible Christmas Tree Projection Lamp, ship with fast dispatch.",
     ],
   },
   {

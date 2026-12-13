@@ -1,19 +1,31 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { sortProducts } from "./catalog-utils";
-import { mockArticles, mockCollections, mockPages, mockProducts } from "./mock-data";
+import { mockArticles, mockPages } from "./mock-data";
 import {
   fetchShopifyCollections,
+  fetchShopifyCollectionWithProducts,
   fetchShopifyProductByHandle,
-  fetchShopifyProducts,
-  isShopifyConfigured,
+  fetchShopifyProductsPage,
+  getMissingShopifyEnvVars,
+  searchShopifyProducts,
+  ShopifyApiError,
+  ShopifyConfigError,
 } from "./shopify";
 import type {
   Article,
+  CatalogStatus,
   Collection,
   CollectionSortOption,
+  PageInfo,
   Product,
   StaticPage,
 } from "./types";
+
+const EMPTY_PAGE_INFO: PageInfo = {
+  hasNextPage: false,
+  hasPreviousPage: false,
+  endCursor: null,
+  startCursor: null,
+};
 
 const backendUrl =
   process.env.BACKEND_API_URL ||
@@ -34,151 +46,372 @@ async function fetchFromExpress<T>(path: string): Promise<T | null> {
   }
 }
 
-export async function getProducts(): Promise<Product[]> {
-  "use cache";
-  cacheTag("catalog");
-  cacheLife("minutes");
-  const expressData = await fetchFromExpress<{ products: Product[] }>("/products");
-  if (expressData?.products?.length) {
-    return expressData.products;
-  }
-
-  if (isShopifyConfigured()) {
-    try {
-      const live = await fetchShopifyProducts();
-      if (live && live.length > 0) return live;
-    } catch {
-      // Fall back cleanly to local holiday catalog
-    }
-  }
-  return mockProducts;
+export interface CatalogProductsResult {
+  status: CatalogStatus;
+  products: Product[];
+  pageInfo: PageInfo;
+  error?: string;
+  missingVars?: string[];
 }
 
-export async function getProductByHandle(handle: string): Promise<Product | null> {
+export interface CatalogCollectionsResult {
+  status: CatalogStatus;
+  collections: Collection[];
+  error?: string;
+  missingVars?: string[];
+}
+
+export interface CatalogCollectionDetailResult {
+  status: CatalogStatus;
+  collection: Collection | null;
+  products: Product[];
+  pageInfo: PageInfo;
+  error?: string;
+  missingVars?: string[];
+}
+
+export async function getProductsSnapshot(params?: {
+  first?: number;
+  after?: string | null;
+  sort?: CollectionSortOption;
+  query?: string;
+}): Promise<CatalogProductsResult> {
   "use cache";
   cacheTag("catalog");
   cacheLife("minutes");
-  const expressData = await fetchFromExpress<{ product: Product }>(
-    `/products/${encodeURIComponent(handle)}`
-  );
-  if (expressData?.product) {
-    return expressData.product;
+  const missing = getMissingShopifyEnvVars();
+  if (missing.length > 0) {
+    return {
+      status: "unconfigured",
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      missingVars: missing,
+      error: `Missing Shopify environment variables: ${missing.join(", ")}`,
+    };
   }
 
-  if (isShopifyConfigured()) {
-    try {
-      const live = await fetchShopifyProductByHandle(handle);
-      if (live) return live;
-    } catch {
-      // Fall back cleanly to local holiday catalog
+  try {
+    const page = await fetchShopifyProductsPage({
+      first: params?.first ?? 24,
+      after: params?.after ?? null,
+      sort: params?.sort ?? "manual",
+      query: params?.query,
+    });
+    return {
+      status: "ok",
+      products: page.products,
+      pageInfo: page.pageInfo,
+    };
+  } catch (err) {
+    if (err instanceof ShopifyConfigError) {
+      return {
+        status: "unconfigured",
+        products: [],
+        pageInfo: EMPTY_PAGE_INFO,
+        missingVars: err.missingVars,
+        error: err.message,
+      };
     }
+    return {
+      status: "error",
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      error:
+        err instanceof ShopifyApiError
+          ? err.message
+          : "Unable to load products from Shopify right now.",
+    };
   }
-  return mockProducts.find((p) => p.handle === handle) ?? null;
+}
+
+export async function getProducts(first = 24): Promise<Product[]> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+  const snapshot = await getProductsSnapshot({ first });
+  return snapshot.products;
+}
+
+export async function getProductByHandle(handle: string): Promise<{
+  status: CatalogStatus;
+  product: Product | null;
+  error?: string;
+  missingVars?: string[];
+}> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  const missing = getMissingShopifyEnvVars();
+  if (missing.length > 0) {
+    return {
+      status: "unconfigured",
+      product: null,
+      missingVars: missing,
+      error: `Missing Shopify environment variables: ${missing.join(", ")}`,
+    };
+  }
+
+  try {
+    const product = await fetchShopifyProductByHandle(handle);
+    return { status: "ok", product };
+  } catch (err) {
+    if (err instanceof ShopifyConfigError) {
+      return {
+        status: "unconfigured",
+        product: null,
+        missingVars: err.missingVars,
+        error: err.message,
+      };
+    }
+    return {
+      status: "error",
+      product: null,
+      error:
+        err instanceof ShopifyApiError
+          ? err.message
+          : "Unable to load product details from Shopify.",
+    };
+  }
+}
+
+export async function getCollectionsSnapshot(): Promise<CatalogCollectionsResult> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  const missing = getMissingShopifyEnvVars();
+  if (missing.length > 0) {
+    return {
+      status: "unconfigured",
+      collections: [],
+      missingVars: missing,
+      error: `Missing Shopify environment variables: ${missing.join(", ")}`,
+    };
+  }
+
+  try {
+    const collections = await fetchShopifyCollections(24);
+    return { status: "ok", collections };
+  } catch (err) {
+    if (err instanceof ShopifyConfigError) {
+      return {
+        status: "unconfigured",
+        collections: [],
+        missingVars: err.missingVars,
+        error: err.message,
+      };
+    }
+    return {
+      status: "error",
+      collections: [],
+      error:
+        err instanceof ShopifyApiError
+          ? err.message
+          : "Unable to load collections from Shopify.",
+    };
+  }
 }
 
 export async function getCollections(): Promise<Collection[]> {
+  const snapshot = await getCollectionsSnapshot();
+  return snapshot.collections;
+}
+
+async function getCachedCollectionFirstPage(
+  handle: string,
+  sort: CollectionSortOption,
+  first: number
+): Promise<CatalogCollectionDetailResult> {
   "use cache";
   cacheTag("catalog");
   cacheLife("minutes");
-  const expressData = await fetchFromExpress<{ collections: Collection[] }>(
-    "/collections"
-  );
-  if (expressData?.collections?.length) {
-    return expressData.collections;
+
+  const missing = getMissingShopifyEnvVars();
+  if (missing.length > 0) {
+    return {
+      status: "unconfigured",
+      collection: null,
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      missingVars: missing,
+      error: `Missing Shopify environment variables: ${missing.join(", ")}`,
+    };
   }
 
-  if (isShopifyConfigured()) {
-    try {
-      const live = await fetchShopifyCollections();
-      if (live && live.length > 0) return live;
-    } catch {
-      // Fall back cleanly
+  try {
+    const result = await fetchShopifyCollectionWithProducts({
+      handle,
+      first,
+      after: null,
+      sort,
+    });
+    if (!result) {
+      return {
+        status: "ok",
+        collection: null,
+        products: [],
+        pageInfo: EMPTY_PAGE_INFO,
+      };
     }
+    return {
+      status: "ok",
+      collection: result.collection,
+      products: result.products,
+      pageInfo: result.pageInfo,
+    };
+  } catch (err) {
+    if (err instanceof ShopifyConfigError) {
+      return {
+        status: "unconfigured",
+        collection: null,
+        products: [],
+        pageInfo: EMPTY_PAGE_INFO,
+        missingVars: err.missingVars,
+        error: err.message,
+      };
+    }
+    return {
+      status: "error",
+      collection: null,
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      error:
+        err instanceof ShopifyApiError
+          ? err.message
+          : "Unable to load collection from Shopify.",
+    };
   }
-  return mockCollections;
 }
 
 export async function getCollectionWithProducts(
   handle: string,
-  sort: CollectionSortOption = "manual"
-): Promise<{ collection: Collection; products: Product[] } | null> {
-  "use cache";
-  cacheTag("catalog");
-  cacheLife("minutes");
-  const expressData = await fetchFromExpress<{
-    collection: Collection;
-    products: Product[];
-  }>(`/collections/${encodeURIComponent(handle)}`);
-  if (expressData?.collection) {
+  sort: CollectionSortOption = "manual",
+  after?: string | null,
+  first = 24
+): Promise<CatalogCollectionDetailResult> {
+  if (!after) {
+    return getCachedCollectionFirstPage(handle, sort, first);
+  }
+
+  const missing = getMissingShopifyEnvVars();
+  if (missing.length > 0) {
     return {
-      collection: expressData.collection,
-      products: sortProducts(expressData.products, sort),
+      status: "unconfigured",
+      collection: null,
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      missingVars: missing,
+      error: `Missing Shopify environment variables: ${missing.join(", ")}`,
     };
   }
 
-  const [collections, allProducts] = await Promise.all([
-    getCollections(),
-    getProducts(),
-  ]);
-
-  let collection = collections.find((c) => c.handle === handle);
-  if (!collection && handle === "all") {
-    collection = {
-      id: "col_all",
-      handle: "all",
-      title: "Holiday Collection",
-      description:
-        "Every piece from the winter atelier—wrapped in ivory ribbon and dispatched within 24 hours.",
-      featuredImage: allProducts[0]?.featuredMedia ?? null,
-      productHandles: allProducts.map((p) => p.handle),
+  try {
+    const result = await fetchShopifyCollectionWithProducts({
+      handle,
+      first,
+      after,
+      sort,
+    });
+    if (!result) {
+      return {
+        status: "ok",
+        collection: null,
+        products: [],
+        pageInfo: EMPTY_PAGE_INFO,
+      };
+    }
+    return {
+      status: "ok",
+      collection: result.collection,
+      products: result.products,
+      pageInfo: result.pageInfo,
+    };
+  } catch (err) {
+    if (err instanceof ShopifyConfigError) {
+      return {
+        status: "unconfigured",
+        collection: null,
+        products: [],
+        pageInfo: EMPTY_PAGE_INFO,
+        missingVars: err.missingVars,
+        error: err.message,
+      };
+    }
+    return {
+      status: "error",
+      collection: null,
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      error:
+        err instanceof ShopifyApiError
+          ? err.message
+          : "Unable to load collection from Shopify.",
     };
   }
-  if (!collection) return null;
-
-  let products =
-    collection.handle === "all"
-      ? [...allProducts]
-      : allProducts.filter(
-          (p) =>
-            collection.productHandles.includes(p.handle) ||
-            p.collections.includes(collection.handle)
-        );
-
-  products = sortProducts(products, sort);
-  return { collection, products };
 }
 
-export async function searchCatalog(query: string): Promise<{
+export async function searchCatalog(
+  query: string,
+  after?: string | null,
+  first = 24
+): Promise<{
+  status: CatalogStatus;
   products: Product[];
+  pageInfo: PageInfo;
   articles: Article[];
+  error?: string;
+  missingVars?: string[];
 }> {
-  const trimmed = query.trim().toLowerCase();
+  const trimmed = query.trim();
   if (!trimmed) {
-    return { products: [], articles: [] };
+    return {
+      status: "ok",
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      articles: [],
+    };
   }
 
-  const expressData = await fetchFromExpress<{
-    products: Product[];
-    articles: Article[];
-  }>(`/search?q=${encodeURIComponent(trimmed)}`);
-  if (expressData) {
-    return expressData;
-  }
-
-  const allProducts = await getProducts();
-  const products = allProducts.filter(
-    (p) =>
-      p.title.toLowerCase().includes(trimmed) ||
-      p.vendor.toLowerCase().includes(trimmed) ||
-      p.description.toLowerCase().includes(trimmed) ||
-      p.collections.some((c) => c.toLowerCase().includes(trimmed))
-  );
+  const lower = trimmed.toLowerCase();
   const articles = mockArticles.filter(
     (a) =>
-      a.title.toLowerCase().includes(trimmed) ||
-      a.excerpt.toLowerCase().includes(trimmed)
+      a.title.toLowerCase().includes(lower) ||
+      a.excerpt.toLowerCase().includes(lower)
   );
-  return { products, articles };
+
+  const missing = getMissingShopifyEnvVars();
+  if (missing.length > 0) {
+    return {
+      status: "unconfigured",
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      articles,
+      missingVars: missing,
+      error: `Missing Shopify environment variables: ${missing.join(", ")}`,
+    };
+  }
+
+  try {
+    const res = await searchShopifyProducts({ query: trimmed, first, after });
+    return {
+      status: "ok",
+      products: res.products,
+      pageInfo: res.pageInfo,
+      articles,
+    };
+  } catch (err) {
+    return {
+      status: "error",
+      products: [],
+      pageInfo: EMPTY_PAGE_INFO,
+      articles,
+      error:
+        err instanceof ShopifyApiError
+          ? err.message
+          : "Unable to search Shopify catalog right now.",
+    };
+  }
 }
 
 export function getArticles(): Article[] {
@@ -196,7 +429,9 @@ export function getArticleBySlug(slug: string): Article | null {
   return mockArticles.find((a) => a.slug === slug) ?? null;
 }
 
-export async function getArticleBySlugLive(slug: string): Promise<Article | null> {
+export async function getArticleBySlugLive(
+  slug: string
+): Promise<Article | null> {
   "use cache";
   cacheLife("minutes");
   const expressData = await fetchFromExpress<{ article: Article }>(
@@ -210,7 +445,9 @@ export function getPageBySlug(slug: string): StaticPage | null {
   return mockPages[slug] ?? null;
 }
 
-export async function getPageBySlugLive(slug: string): Promise<StaticPage | null> {
+export async function getPageBySlugLive(
+  slug: string
+): Promise<StaticPage | null> {
   "use cache";
   cacheLife("minutes");
   const expressData = await fetchFromExpress<{ page: StaticPage }>(

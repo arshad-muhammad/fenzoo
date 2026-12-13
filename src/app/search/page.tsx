@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SearchClient } from "@/components/SearchClient";
-import { getArticles, getProducts } from "@/lib/commerce";
+import { getArticles } from "@/lib/commerce";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Search",
-};
+  description: "Search FENZO vinyl speakers, projection lamps, and journal guides.",
+  path: "/search",
+  noIndex: true,
+});
 
-export default async function SearchPage() {
-  const products = await getProducts();
+export default function SearchPage() {
   const articles = getArticles();
 
   return (
-    <Suspense fallback={<div className="fenzo-container section-pad">Loading search...</div>}>
-      <SearchClient products={products} articles={articles} />
+    <Suspense
+      fallback={
+        <div className="fenzo-container section-pad">Loading search...</div>
+      }
+    >
+      <SearchClient initialArticles={articles} />
     </Suspense>
   );
 }

@@ -34,21 +34,22 @@ export function Header() {
     <>
       <header className={`arctic-nav-wrap ${isScrolled ? "is-scrolled" : ""}`}>
         <div className="arctic-nav max-lg:!grid-cols-[1fr_auto]">
-          {/* Left: Stylized Brand Mark */}
+          {/* Left: Brand Lockup & Mobile Menu Trigger */}
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={openMobileMenu}
-              className="hidden max-lg:grid w-9 h-9 rounded-full border border-white/30 bg-white/10 text-white place-items-center cursor-pointer"
+              className="lg:hidden glass-icon-btn w-9 h-9"
               aria-label={messages.accessibility.menu}
             >
               <svg
-                width="18"
-                height="18"
+                width="17"
+                height="17"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"
+                strokeLinecap="round"
                 aria-hidden="true"
               >
                 <path d="M4 7h16M4 12h16M4 17h12" />
@@ -64,12 +65,12 @@ export function Header() {
             </Link>
           </div>
 
-          {/* Center: Bracketed Micro Navigation */}
+          {/* Center: Clean Pill Navigation */}
           <nav
             className="flex justify-center max-lg:hidden"
             aria-label={messages.header.menu}
           >
-            <ul className="flex items-center gap-4 list-none m-0 p-0">
+            <ul className="flex items-center gap-1.5 list-none m-0 p-1 rounded-full bg-white/[0.06] border border-white/14 backdrop-blur-xl">
               {mainNavigation.map((link) => {
                 const isActive =
                   pathname === link.url ||
@@ -88,20 +89,21 @@ export function Header() {
             </ul>
           </nav>
 
-          {/* Right: Crisp White Rounded-Square Icon Buttons */}
-          <div className="flex items-center justify-end gap-2">
+          {/* Right: Liquid Glass Action Icons */}
+          <div className="flex items-center justify-end gap-2.5">
             <Link
               href="/search"
-              className="w-[32px] h-[32px] rounded-full bg-white text-[var(--color-ink-dark)] grid place-items-center shadow-[0_6px_16px_rgba(12,20,28,0.22)] transition-transform duration-200 hover:-translate-y-[1px] hover:bg-[#e6eff7]"
+              className="glass-icon-btn w-9 h-9"
               aria-label={messages.header.search}
             >
               <svg
-                width="15"
-                height="15"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.1"
+                strokeWidth="1.9"
+                strokeLinecap="round"
                 aria-hidden="true"
               >
                 <circle cx="11" cy="11" r="7" />
@@ -112,23 +114,25 @@ export function Header() {
             <button
               type="button"
               onClick={openDrawer}
-              className="relative w-[32px] h-[32px] rounded-full bg-white text-[var(--color-ink-dark)] grid place-items-center shadow-[0_6px_16px_rgba(12,20,28,0.22)] transition-transform duration-200 hover:-translate-y-[1px] hover:bg-[#e6eff7] cursor-pointer"
+              className="relative glass-icon-btn w-9 h-9"
               aria-label={messages.header.cart}
             >
               <svg
-                width="15"
-                height="15"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.1"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
               >
                 <path d="M6 8h12l1 12H5L6 8z" />
                 <path d="M9 8V6a3 3 0 016 0v2" />
               </svg>
               {cart.itemCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 inline-grid place-items-center min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--color-primary)] text-white border border-white text-[0.62rem] font-bold">
+                <span className="absolute -top-1 -right-1 inline-grid place-items-center min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[var(--color-ink-dark)] text-[0.65rem] font-semibold shadow-sm">
                   {cart.itemCount}
                 </span>
               )}
@@ -151,29 +155,30 @@ export function Header() {
             <button
               type="button"
               onClick={closeMobileMenu}
-              className="w-9 h-9 rounded-full border border-white/25 bg-white/10 text-white grid place-items-center cursor-pointer"
+              className="glass-icon-btn w-9 h-9"
               aria-label={messages.accessibility.close}
             >
               <svg
-                width="18"
-                height="18"
+                width="17"
+                height="17"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"
+                strokeLinecap="round"
                 aria-hidden="true"
               >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </button>
           </div>
-          <nav className="grid gap-3">
+          <nav className="grid gap-1">
             {mainNavigation.map((link) => (
               <Link
                 key={link.url}
                 href={link.url}
                 onClick={closeMobileMenu}
-                className="font-[family-name:var(--font-display)] text-[1.6rem] tracking-[-0.02em] py-2 border-b border-white/15 text-white hover:text-[var(--color-accent)]"
+                className="font-[family-name:var(--font-display)] text-[1.35rem] font-medium tracking-[-0.02em] py-3 border-b border-white/12 text-white/90 hover:text-white transition-colors"
               >
                 {link.title}
               </Link>

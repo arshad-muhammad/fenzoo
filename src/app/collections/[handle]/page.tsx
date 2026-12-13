@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CollectionGridClient } from "@/components/CollectionGridClient";
-import { getCollections, getCollectionWithProducts } from "@/lib/commerce";
-
-export async function generateStaticParams() {
-  const collections = await getCollections();
-  return collections.map((c) => ({ handle: c.handle }));
-}
+import { JsonLd } from "@/components/JsonLd";
+import { getCollectionWithProducts } from "@/lib/commerce";
+import { summarizeDescription } from "@/lib/format-description";
+import {
+  buildBreadcrumbSchema,
+  buildCollectionSchema,
+  buildPageMetadata,
+} from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -15,26 +17,91 @@ export async function generateMetadata({
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
   const { handle } = await params;
-  const data = await getCollectionWithProducts(handle);
-  if (!data) return { title: "Collection Not Found" };
-  return {
-    title: data.collection.title,
-    description: data.collection.description,
-  };
+  const result = await getCollectionWithProducts(handle);
+  if (!result.collection) {
+    return buildPageMetadata({
+      title: handle === "all" ? "All Products" : "Collection",
+      description: "Browse FENZO collections and products.",
+      path: `/collections/${handle}`,
+    });
+  }
+
+  return buildPageMetadata({
+    title: result.collection.title,
+    description:
+      summarizeDescription(result.collection.description, 160) ||
+      `Browse ${result.collection.title} at FENZO.`,
+    path: `/collections/${result.collection.handle}`,
+    image: result.collection.featuredImage?.url ?? null,
+  });
 }
 
-export default async function CollectionPage({
+async function CollectionContent({
   params,
 }: {
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await params;
-  const data = await getCollectionWithProducts(handle);
-  if (!data) notFound();
+  const result = await getCollectionWithProducts(handle);
+
+  if (result.status === "ok" && !result.collection) {
+    notFound();
+  }
+
+  const fallbackCollection = result.collection ?? {
+    id: `col_${handle}`,
+    handle,
+    title: handle === "all" ? "All Products" : handle,
+    description: "",
+    featuredImage: null,
+    productHandles: [],
+  };
+
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Collections", path: "/collections" },
+    {
+      name: fallbackCollection.title,
+      path: `/collections/${fallbackCollection.handle}`,
+    },
+  ]);
 
   return (
-    <Suspense fallback={<div className="fenzo-container section-pad">Loading collection...</div>}>
-      <CollectionGridClient collection={data.collection} products={data.products} />
+    <>
+      <JsonLd data={buildCollectionSchema(fallbackCollection, result.products)} />
+      <JsonLd data={breadcrumbSchema} />
+      <CollectionGridClient
+        collection={fallbackCollection}
+        initialProducts={result.products}
+        initialPageInfo={result.pageInfo}
+        status={result.status}
+        errorMessage={result.error}
+      />
+    </>
+  );
+}
+
+export default function CollectionPage({
+  params,
+}: {
+  params: Promise<{ handle: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="fenzo-container section-pad">
+          <div className="grid grid-cols-4 max-lg:grid-cols-2 gap-6 animate-pulse">
+            {[0, 1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="aspect-[4/5] rounded-[var(--radius-card)] bg-white/10"
+              />
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <CollectionContent params={params} />
     </Suspense>
   );
 }

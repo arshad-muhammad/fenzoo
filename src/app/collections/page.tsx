@@ -1,23 +1,47 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getCollections } from "@/lib/commerce";
+import { JsonLd } from "@/components/JsonLd";
+import { getCollectionsSnapshot } from "@/lib/commerce";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Holiday Collections",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Collections",
+  description:
+    "Browse all FENZO product collections, including magnetic NFC vinyl speakers and projection lamps.",
+  path: "/collections",
+});
 
 export default async function CollectionsPage() {
-  const collections = await getCollections();
+  const { status, collections, error } = await getCollectionsSnapshot();
+
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Collections", path: "/collections" },
+  ]);
 
   return (
     <section className="section-pad">
+      <JsonLd data={breadcrumbSchema} />
       <div className="fenzo-container">
         <div className="section-head" data-reveal="up">
           <div className="section-head__copy">
-            <h1>Holiday collections</h1>
+            <h1>Collections</h1>
           </div>
+          <Link href="/collections/all" className="btn btn--secondary">
+            View all products
+          </Link>
         </div>
+
+        {status !== "ok" && (
+          <div
+            role="alert"
+            className="mb-8 p-5 rounded-[var(--radius-card)] glass-surface text-[0.94rem] text-[#ffd1d1]"
+          >
+            {error ||
+              "Shopify collections could not be loaded. Check your Shopify configuration."}
+          </div>
+        )}
 
         {collections.length > 0 ? (
           <div className="grid grid-cols-3 max-md:grid-cols-1 gap-[clamp(1.25rem,2.5vw,2rem)]">
@@ -27,7 +51,11 @@ export default async function CollectionsPage() {
                 href={`/collections/${collection.handle}`}
                 className="group grid gap-[0.85rem]"
                 data-reveal="up"
-                style={{ "--reveal-delay": `${(idx % 3) * 90}ms` } as React.CSSProperties}
+                style={
+                  {
+                    "--reveal-delay": `${(idx % 3) * 90}ms`,
+                  } as React.CSSProperties
+                }
               >
                 <div className="aspect-[4/5] rounded-[var(--radius-card)] overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-alt)]">
                   {collection.featuredImage ? (
@@ -47,7 +75,11 @@ export default async function CollectionsPage() {
             ))}
           </div>
         ) : (
-          <p className="text-[var(--color-ink-muted)]">No collections available yet.</p>
+          status === "ok" && (
+            <p className="text-[var(--color-ink-muted)]">
+              No collections are published in your Shopify store yet.
+            </p>
+          )
         )}
       </div>
     </section>

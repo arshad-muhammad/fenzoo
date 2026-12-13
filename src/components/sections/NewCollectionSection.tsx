@@ -5,368 +5,334 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/context/StoreContext";
 import { cloudinaryUrl } from "@/lib/cloudinary";
+import { summarizeDescription } from "@/lib/format-description";
 import { messages } from "@/lib/theme-config";
-import type { Product } from "@/lib/types";
+import type { CatalogStatus, Product } from "@/lib/types";
 
 interface NewCollectionSectionProps {
   products: Product[];
+  status?: CatalogStatus;
+  errorMessage?: string;
 }
 
-interface ProductBreakdownMeta {
-  shortTitle: string;
-  tagline: string;
-  heroImage: string;
-  studioImage: string;
-  detailImage: string;
-  detailLabel: string;
-  steps: Array<{ num: string; title: string; body: string }>;
-}
-
-const BREAKDOWN_META: Record<string, ProductBreakdownMeta> = {
-  "vinnys-fridge-magnet-vinyl-speaker": {
-    shortTitle: "VINYL SPEAKER™",
-    tagline: "FRIDGE MAGNET TURNTABLE · 9 NFC MUSIC DISCS",
-    heroImage: "/images/hero-vinyl-speaker-v2.jpg",
-    studioImage: "/images/card-vinyl-speaker-v2.jpg",
-    detailImage: "/images/card-nfc-discs-v2.jpg",
-    detailLabel: "9 SWAPPABLE NFC DISCS",
-    steps: [
-      {
-        num: "01",
-        title: "MAGNETIC FRIDGE OR DESK MOUNT",
-        body: "Built-in magnetic backing snaps securely onto your refrigerator, locker, or stands upright beside your keyboard.",
-      },
-      {
-        num: "02",
-        title: "DROP AN NFC DISC TO PLAY",
-        body: "Place any of the 9 color-coded miniature vinyl discs onto the spindle—passive NFC triggers instant playback without phone pairing.",
-      },
-      {
-        num: "03",
-        title: "ROTATING PLATTER & 64MB MEMORY",
-        body: "The mini record spins with a warm ambient border glow while playing your loaded tracks via USB-C rechargeable battery.",
-      },
-    ],
-  },
-  "calandis-christmas-tree-projection-lamp": {
-    shortTitle: "TREE LAMP™",
-    tagline: "FLEXIBLE USB EVERGREEN · WARM LED PROJECTION",
-    heroImage: "/images/spotlight-tree-lamp.jpg",
-    studioImage: "/images/card-tree-lamp.jpg",
-    detailImage: "/images/card-proj-slides.jpg",
-    detailLabel: "OPTICAL HOLIDAY SLIDES",
-    steps: [
-      {
-        num: "01",
-        title: "BENDABLE COILED TREE STEM",
-        body: "Sculptural coiled evergreen body with glossy red berry accents bends smoothly to aim light at ceilings, walls, or shelves.",
-      },
-      {
-        num: "02",
-        title: "SWAPPABLE OPTICAL PROJECTION DISCS",
-        body: "Insert any included projection disc into the lens housing to cast sharp snowflakes, starry skies, and festive winter silhouettes.",
-      },
-      {
-        num: "03",
-        title: "PLUG-AND-GLOW USB POWER",
-        body: "Connects straight into any laptop, power bank, or USB wall adapter for cozy, low-heat warm LED illumination anywhere.",
-      },
-    ],
-  },
-};
-
-export function NewCollectionSection({ products }: NewCollectionSectionProps) {
+function ProductShowcaseRow({
+  product,
+  isReversed,
+}: {
+  product: Product;
+  isReversed: boolean;
+}) {
   const { addToCart, formatMoney } = useStore();
-  const [addingId, setAddingId] = useState<string | null>(null);
+  const initialVariant =
+    product.variants.find((v) => v.available) ?? product.variants[0];
+  const [selectedOptions, setSelectedOptions] = useState<string[]>(
+    initialVariant?.options ?? []
+  );
+  const [activeMediaIdx, setActiveMediaIdx] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const [rowError, setRowError] = useState<string | null>(null);
 
-  const visibleProducts = products.slice(0, 2);
-  const bandCopy = messages.collectionBand ?? {
-    heading: "THE COLLECTION",
-    metaLines: [
-      "[ 02 SIGNATURE OBJECTS ]",
-      "[ SERIES_01 ]",
-      "[ AUDIO & PROJECTION ]",
-    ],
-    tagLines: [
-      "01 / MAGNETIC NFC VINYL SPEAKER",
-      "02 / CHRISTMAS TREE PROJECTION LAMP",
-    ],
-    filterLabel: "EXPLORE ALL",
-    spotlightName: "TREE LAMP™",
-    spotlightCta: "ADD TO BAG",
+  const activeVariant =
+    product.variants.find((v) =>
+      v.options.every((opt, i) => opt === selectedOptions[i])
+    ) ?? initialVariant;
+
+  const isAvailable = Boolean(product.available && activeVariant?.available);
+  const priceCurrency = activeVariant?.currencyCode ?? product.currencyCode;
+  const onSale = Boolean(
+    activeVariant?.compareAtPrice &&
+      activeVariant.compareAtPrice > activeVariant.price
+  );
+
+  const gallery = product.media.slice(0, 5);
+  const activeImage =
+    gallery[activeMediaIdx] ??
+    activeVariant?.image ??
+    product.featuredMedia ??
+    null;
+
+  const summary = summarizeDescription(product.description, 165);
+
+  const handleOptionSelect = (optIdx: number, val: string) => {
+    const nextOpts = [...selectedOptions];
+    nextOpts[optIdx] = val;
+    setSelectedOptions(nextOpts);
+
+    const matched = product.variants.find((v) =>
+      v.options.every((opt, i) => opt === nextOpts[i])
+    );
+    if (matched?.image) {
+      const idxInGallery = gallery.findIndex(
+        (m) => m.url === matched.image?.url
+      );
+      if (idxInGallery >= 0) setActiveMediaIdx(idxInGallery);
+    }
   };
 
-  const handleAdd = async (product: Product, variantId: string) => {
-    const variant =
-      product.variants.find((v) => v.id === variantId) ??
-      product.variants.find((v) => v.available) ??
-      product.variants[0];
-    if (!variant || !product.available) return;
-
-    setAddingId(product.id);
+  const handleAdd = async () => {
+    if (!activeVariant || !isAvailable) return;
+    setAdding(true);
+    setRowError(null);
     try {
-      await addToCart({
-        variantId: variant.id,
+      const res = await addToCart({
+        variantId: activeVariant.id,
         quantity: 1,
         product: {
           id: product.id,
           handle: product.handle,
           title: product.title,
-          variantTitle: variant.title === "Default Title" ? "" : variant.title,
-          price: variant.price,
-          image: product.featuredMedia?.url
-            ? cloudinaryUrl(product.featuredMedia.url, { width: 320 })
+          variantTitle:
+            activeVariant.title === "Default Title" ? "" : activeVariant.title,
+          price: activeVariant.price,
+          currencyCode: priceCurrency,
+          image: activeImage?.url
+            ? cloudinaryUrl(activeImage.url, { width: 320 })
             : null,
         },
       });
+      if (!res.ok && res.error) setRowError(res.error);
     } finally {
-      setAddingId(null);
+      setAdding(false);
     }
   };
 
   return (
-    <section
-      id="product-breakdown"
-      className="py-[clamp(3.5rem,6.5vw,5.5rem)]"
-      style={{
-        background:
-          "linear-gradient(180deg, #4b5e71 0%, #526679 55%, #4b5e71 100%)",
-      }}
+    <article
+      className="grid grid-cols-[1.02fr_0.98fr] max-lg:grid-cols-1 gap-[clamp(2rem,4.5vw,4.5rem)] items-center"
+      data-reveal="up"
     >
-      <div className="fenzo-container grid gap-12">
-        {/* Top Collection Header matching reference */}
-        <div
-          className="grid grid-cols-[1.2fr_0.9fr_1fr_auto] max-lg:grid-cols-2 max-sm:grid-cols-1 items-center gap-6 pb-4 border-b border-white/14"
-          data-reveal="up"
+      {/* Interactive Shopify Image Showcase */}
+      <div
+        data-parallax={isReversed ? "0.1" : "0.08"}
+        className={`grid gap-3.5 ${isReversed ? "lg:order-2" : ""}`}
+      >
+        <Link
+          href={`/products/${product.handle}`}
+          className="group relative block aspect-square rounded-[24px] overflow-hidden border border-white/18 bg-[#3d070f] shadow-[0_24px_56px_rgba(24,3,7,0.34)]"
+          aria-label={product.title}
         >
-          <h2 className="!text-[clamp(1.95rem,3.6vw,3.1rem)] !leading-[0.96] tracking-[-0.025em] text-white">
-            {bandCopy.heading}
-          </h2>
+          {activeImage?.url ? (
+            <Image
+              src={cloudinaryUrl(activeImage.url, { width: 1000 })}
+              alt={activeImage.altText || product.title}
+              fill
+              sizes="(max-width: 1024px) 100vw, 48vw"
+              className="object-cover transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="w-full h-full bg-white/[0.06]" />
+          )}
+        </Link>
 
-          <div className="grid gap-0.5 max-lg:hidden">
-            {bandCopy.metaLines.map((line) => (
-              <span
-                key={line}
-                className="mono-meta !text-[0.62rem] text-white/75"
-              >
-                {line}
-              </span>
-            ))}
+        {gallery.length > 1 && (
+          <div className="flex flex-wrap gap-2.5">
+            {gallery.map((media, idx) => {
+              const selected = idx === activeMediaIdx;
+              return (
+                <button
+                  key={`${media.url}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveMediaIdx(idx)}
+                  aria-label={`View image ${idx + 1} of ${product.title}`}
+                  aria-pressed={selected}
+                  className={`relative w-14 h-14 rounded-[12px] overflow-hidden border transition-all cursor-pointer p-0 bg-[#3d070f] ${
+                    selected
+                      ? "border-white ring-2 ring-white/45 scale-[1.03]"
+                      : "border-white/20 opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <Image
+                    src={cloudinaryUrl(media.url, { width: 180 })}
+                    alt={media.altText || product.title}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                </button>
+              );
+            })}
           </div>
+        )}
+      </div>
 
-          <div className="grid gap-0.5 max-lg:hidden">
-            {bandCopy.tagLines.map((line) => (
-              <span
-                key={line}
-                className="mono-meta !text-[0.62rem] text-white/85"
-              >
-                {line}
-              </span>
-            ))}
-          </div>
+      {/* Balanced Editorial Product Details */}
+      <div
+        className={`grid gap-5 max-w-[480px] max-lg:max-w-none ${
+          isReversed ? "lg:order-1" : ""
+        }`}
+      >
+        <div className="grid gap-2.5">
+          {product.vendor && (
+            <span className="text-[0.8rem] font-medium text-[var(--color-accent)]">
+              {product.vendor}
+            </span>
+          )}
 
-          <div className="flex items-center justify-end max-sm:justify-start">
+          <h3 className="!text-[clamp(1.55rem,2.4vw,2.1rem)] !leading-[1.15] tracking-[-0.025em] text-white">
             <Link
-              href="/collections/all"
-              className="px-5 py-2 rounded-full bg-white text-[var(--color-ink-dark)] font-[family-name:var(--font-mono)] text-[0.68rem] font-semibold tracking-[0.12em] uppercase shadow-[0_8px_20px_rgba(12,20,28,0.2)] transition-transform hover:-translate-y-[1px]"
+              href={`/products/${product.handle}`}
+              className="hover:text-white/85 transition-colors"
             >
-              {bandCopy.filterLabel}
+              {product.title}
+            </Link>
+          </h3>
+
+          {summary && (
+            <p className="text-[0.95rem] leading-[1.6] text-white/78">
+              {summary}
+            </p>
+          )}
+        </div>
+
+        {!product.hasOnlyDefaultVariant && product.options.length > 0 && (
+          <div className="grid gap-3 py-3.5 border-y border-white/12">
+            {product.options.slice(0, 2).map((opt, optIdx) => {
+              const shownValues = opt.values.slice(0, 5);
+              const extraCount = opt.values.length - shownValues.length;
+              return (
+                <div key={opt.name} className="grid gap-1.5">
+                  <span className="text-[0.76rem] font-medium text-white/60">
+                    {opt.name}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {shownValues.map((val) => {
+                      const active = selectedOptions[optIdx] === val;
+                      return (
+                        <button
+                          key={val}
+                          type="button"
+                          onClick={() => handleOptionSelect(optIdx, val)}
+                          className={`glass-pill px-3.5 py-1.5 text-[0.78rem] font-medium ${
+                            active ? "is-active" : ""
+                          }`}
+                        >
+                          {val}
+                        </button>
+                      );
+                    })}
+                    {extraCount > 0 && (
+                      <Link
+                        href={`/products/${product.handle}`}
+                        className="text-[0.78rem] text-white/68 hover:text-white underline underline-offset-4 ml-1"
+                      >
+                        +{extraCount} more
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-[family-name:var(--font-display)] text-[1.45rem] font-semibold tracking-[-0.02em] text-white">
+              {formatMoney(
+                activeVariant?.price ?? product.price,
+                priceCurrency
+              )}
+            </span>
+            {onSale && activeVariant?.compareAtPrice && (
+              <s className="text-[0.9rem] text-white/50">
+                {formatMoney(activeVariant.compareAtPrice, priceCurrency)}
+              </s>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={adding || !activeVariant || !isAvailable}
+              onClick={() => void handleAdd()}
+              className="btn btn--primary"
+            >
+              {!isAvailable
+                ? messages.product.soldOut
+                : adding
+                  ? "Adding..."
+                  : "Add to bag"}
+            </button>
+
+            <Link
+              href={`/products/${product.handle}`}
+              className="btn btn--secondary"
+            >
+              View details
             </Link>
           </div>
         </div>
 
-        {/* Detailed Breakdown for Each of the 2 Products */}
-        <div className="grid gap-[clamp(2.5rem,5vw,4rem)]">
-          {visibleProducts.map((product, idx) => {
-            const meta = BREAKDOWN_META[product.handle];
-            const activeVariant =
-              product.variants.find((v) => v.available) ??
-              product.variants[0];
-            const isReversed = idx % 2 === 1;
-            const onSale = Boolean(
-              activeVariant?.compareAtPrice &&
-              activeVariant.compareAtPrice > activeVariant.price,
-            );
+        {rowError && (
+          <p role="alert" className="text-[0.84rem] text-[#ffd1d1]">
+            {rowError}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
 
-            return (
-              <article
-                key={product.id}
-                className="grid grid-cols-[1.02fr_0.98fr] max-lg:grid-cols-1 gap-[clamp(1.5rem,3.5vw,3rem)] items-center p-[clamp(1.25rem,3vw,2.25rem)] rounded-[6px] border border-white/16 bg-[#3f5264]/55 shadow-[0_24px_56px_rgba(12,20,28,0.28)]"
-                data-reveal="up"
-              >
-                {/* Visual Gallery Side (Spotlight + Ice-Blue Studio Card) */}
-                <div
-                  className={`grid grid-cols-[1.15fr_0.85fr] max-sm:grid-cols-1 gap-3.5 ${
-                    isReversed ? "lg:order-2" : ""
-                  }`}
-                >
-                  {/* Main Moody Editorial Visual */}
-                  <Link
-                    href={`/products/${product.handle}`}
-                    className="group relative aspect-[4/4.8] rounded-[4px] overflow-hidden border border-white/22 bg-[#2b3b4a]"
-                    aria-label={product.title}
-                  >
-                    <Image
-                      src={cloudinaryUrl(
-                        meta?.heroImage ??
-                          product.featuredMedia?.url ??
-                          "/images/card-vinyl-speaker-v2.jpg",
-                        { width: 960 },
-                      )}
-                      alt={product.title}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 32vw"
-                      className="object-cover transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-105"
-                    />
-                    <div
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, transparent 50%, rgba(20,30,40,0.75) 100%)",
-                      }}
-                    />
-                    <div className="absolute left-3 right-3 bottom-3 flex items-end justify-between gap-2">
-                      <div>
-                        <span className="font-[family-name:var(--font-display)] text-[1.5rem] leading-none tracking-[-0.02em] text-white">
-                          {meta?.shortTitle ?? product.title}
-                        </span>
-                      </div>
-                      <span className="w-8 h-8 rounded-full bg-white text-[var(--color-ink-dark)] grid place-items-center text-[0.8rem]">
-                        &#8599;
-                      </span>
-                    </div>
-                  </Link>
+export function NewCollectionSection({
+  products,
+  status = "ok",
+  errorMessage,
+}: NewCollectionSectionProps) {
+  const visibleProducts = products.slice(0, 4);
+  const bandCopy = messages.collectionBand;
 
-                  {/* Ice-Blue Studio Card + Detail Sub-Card */}
-                  <div className="grid grid-rows-2 max-sm:grid-rows-1 max-sm:grid-cols-2 gap-3.5">
-                    <Link
-                      href={`/products/${product.handle}`}
-                      className="group relative rounded-[4px] overflow-hidden border border-white/28 bg-[var(--color-card-ice)]"
-                      aria-label={`${product.title} studio view`}
-                    >
-                      <Image
-                        src={cloudinaryUrl(
-                          meta?.studioImage ??
-                            product.featuredMedia?.url ??
-                            "/images/card-vinyl-speaker-v2.jpg",
-                          { width: 640 },
-                        )}
-                        alt={`${product.title} studio angle`}
-                        fill
-                        sizes="(max-width: 1024px) 50vw, 20vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </Link>
+  return (
+    <section
+      id="collection"
+      className="py-[clamp(4.5rem,8vw,7rem)]"
+      style={{
+        background:
+          "linear-gradient(180deg, #4e0812 0%, #5c0e18 50%, #460710 100%)",
+      }}
+    >
+      <div className="fenzo-container grid gap-[clamp(3.5rem,6vw,5.5rem)]">
+        {/* Clean Section Header */}
+        <div
+          className="flex flex-wrap items-end justify-between gap-6 pb-8 border-b border-white/12"
+          data-reveal="up"
+        >
+          <div className="grid gap-2">
+            <h2>{bandCopy.heading}</h2>
+            <p className="text-white/72 text-[0.98rem]">
+              {bandCopy.metaLines[0]}
+            </p>
+          </div>
 
-                    <div className="relative rounded-[4px] overflow-hidden border border-white/28 bg-[var(--color-card-ice)]">
-                      <Image
-                        src={cloudinaryUrl(
-                          meta?.detailImage ??
-                            product.media[1]?.url ??
-                            "/images/card-nfc-discs-v2.jpg",
-                          { width: 640 },
-                        )}
-                        alt={meta?.detailLabel ?? product.title}
-                        fill
-                        sizes="(max-width: 1024px) 50vw, 20vw"
-                        className="object-cover"
-                      />
-                      <span className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-[#16222e]/78 font-[family-name:var(--font-mono)] text-[0.56rem] tracking-[0.1em] uppercase text-white">
-                        {meta?.detailLabel ?? "INCLUDED ACCESSORIES"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Product Explanation, How-It-Works Steps & Direct Buy */}
-                <div className={`grid gap-5 ${isReversed ? "lg:order-1" : ""}`}>
-                  <div className="grid gap-1.5">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="mono-meta !text-[0.64rem] text-[var(--color-accent)]">
-                        {meta?.tagline ?? product.vendor}
-                      </span>
-                    </div>
-
-                    <h3 className="!font-[family-name:var(--font-display)] !text-[clamp(1.6rem,2.6vw,2.25rem)] !font-normal !leading-[0.98] tracking-[-0.02em] text-white pt-1">
-                      <Link
-                        href={`/products/${product.handle}`}
-                        className="hover:text-[#E2EDF7] transition-colors"
-                      >
-                        {product.title}
-                      </Link>
-                    </h3>
-
-                    <p className="text-[0.92rem] leading-[1.55] text-white/82">
-                      {product.description}
-                    </p>
-                  </div>
-
-                  {/* 3-Step "How It Works" Breakdown */}
-                  {meta && (
-                    <div className="grid gap-2.5 border-y border-white/14 py-4">
-                      {meta.steps.map((step) => (
-                        <div
-                          key={step.num}
-                          className="grid grid-cols-[28px_1fr] gap-3 items-start"
-                        >
-                          <span className="font-[family-name:var(--font-mono)] text-[0.66rem] font-semibold text-[#16202a] bg-[#e2edf7] rounded-[3px] h-6 grid place-items-center mt-0.5">
-                            {step.num}
-                          </span>
-                          <div className="grid gap-0.5">
-                            <span className="font-[family-name:var(--font-mono)] text-[0.68rem] font-semibold tracking-[0.08em] uppercase text-white">
-                              {step.title}
-                            </span>
-                            <p className="text-[0.84rem] leading-[1.45] text-white/76">
-                              {step.body}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Price + Add to Bag */}
-                  <div className="grid gap-3 pt-1">
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                      <div className="flex items-baseline gap-2.5">
-                        <span className="text-[1.4rem] font-semibold text-white">
-                          {activeVariant
-                            ? formatMoney(activeVariant.price)
-                            : formatMoney(product.price)}
-                        </span>
-                        {onSale && activeVariant?.compareAtPrice && (
-                          <s className="font-[family-name:var(--font-mono)] text-[0.82rem] text-white/55">
-                            {formatMoney(activeVariant.compareAtPrice)}
-                          </s>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
-                        <Link
-                          href={`/products/${product.handle}`}
-                          className="btn btn--secondary !px-4 !py-2.5 !text-[0.68rem]"
-                        >
-                          VIEW DETAILS
-                        </Link>
-                        <button
-                          type="button"
-                          disabled={addingId === product.id || !activeVariant}
-                          onClick={() =>
-                            activeVariant &&
-                            void handleAdd(product, activeVariant.id)
-                          }
-                          className="btn btn--primary !px-5 !py-2.5 !text-[0.68rem]"
-                        >
-                          {addingId === product.id ? "ADDING..." : "ADD TO BAG"}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          <Link href="/collections/all" className="btn btn--secondary">
+            {bandCopy.filterLabel}
+          </Link>
         </div>
+
+        {visibleProducts.length > 0 ? (
+          <div className="grid gap-[clamp(4rem,7vw,6rem)]">
+            {visibleProducts.map((product, idx) => (
+              <ProductShowcaseRow
+                key={product.id}
+                product={product}
+                isReversed={idx % 2 === 1}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="glass-surface rounded-[24px] p-8 sm:p-10 grid gap-3 text-center max-w-[560px] mx-auto">
+            <h3 className="text-white">
+              {status === "ok"
+                ? "No products published yet"
+                : "Shopify store connection required"}
+            </h3>
+            <p className="text-[0.94rem] text-white/75">
+              {status === "ok"
+                ? "Publish products to your Online Store / Headless sales channel in Shopify Admin to display them here."
+                : errorMessage ||
+                  "Configure SHOPIFY_STORE_DOMAIN and your Storefront API tokens in environment variables."}
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

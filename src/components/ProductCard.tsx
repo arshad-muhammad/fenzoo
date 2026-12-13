@@ -24,13 +24,15 @@ export function ProductCard({
 
   const primaryImage = product.featuredMedia;
   const secondaryImage = product.media[1] ?? null;
-  const defaultVariant = product.variants.find((v) => v.available) ?? product.variants[0];
+  const defaultVariant =
+    product.variants.find((v) => v.available) ?? product.variants[0];
+  const isAvailable = Boolean(product.available && defaultVariant?.available);
   const onSale = Boolean(
     product.compareAtPrice && product.compareAtPrice > product.price
   );
 
   const handleQuickAdd = async () => {
-    if (!defaultVariant || !product.available) return;
+    if (!defaultVariant || !isAvailable) return;
     setAdding(true);
     try {
       await addToCart({
@@ -43,7 +45,10 @@ export function ProductCard({
           variantTitle:
             defaultVariant.title === "Default Title" ? "" : defaultVariant.title,
           price: defaultVariant.price,
-          image: primaryImage?.url ? cloudinaryUrl(primaryImage.url, { width: 320 }) : null,
+          currencyCode: defaultVariant.currencyCode ?? product.currencyCode,
+          image: primaryImage?.url
+            ? cloudinaryUrl(primaryImage.url, { width: 320 })
+            : null,
         },
       });
     } finally {
@@ -87,21 +92,21 @@ export function ProductCard({
           )}
         </Link>
 
-        {(!product.available || onSale) && (
+        {(!isAvailable || onSale) && (
           <div className="absolute top-2.5 left-2.5 pointer-events-none">
-            {!product.available ? (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] font-[family-name:var(--font-mono)] text-[0.6rem] font-semibold tracking-[0.1em] uppercase bg-[#16202a]/85 text-white">
+            {!isAvailable ? (
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-[0.72rem] font-medium bg-[#2b050a]/80 backdrop-blur-md border border-white/20 text-white">
                 {messages.product.soldOut}
               </span>
             ) : (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] font-[family-name:var(--font-mono)] text-[0.6rem] font-semibold tracking-[0.1em] uppercase bg-[#16202a]/85 text-white">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-[0.72rem] font-medium bg-[#2b050a]/80 backdrop-blur-md border border-white/20 text-white">
                 {messages.product.sale}
               </span>
             )}
           </div>
         )}
 
-        {product.available && defaultVariant && (
+        {isAvailable && defaultVariant && (
           <button
             type="button"
             disabled={adding}
@@ -109,20 +114,20 @@ export function ProductCard({
             className="product-card__quick-add"
             aria-label={`${messages.product.quickAdd}: ${product.title}`}
           >
-            <span>{adding ? messages.product.adding : messages.product.quickAdd}</span>
+            <span>
+              {adding ? messages.product.adding : messages.product.quickAdd}
+            </span>
             <span aria-hidden="true">+</span>
           </button>
         )}
       </div>
 
-      <div className="grid gap-1">
+      <div className="grid gap-1 pt-1">
         {showVendor && product.vendor && (
-          <span className="mono-meta !text-[0.6rem] text-white/60">
-            {product.vendor}
-          </span>
+          <span className="text-[0.76rem] text-white/60">{product.vendor}</span>
         )}
         <div className="flex justify-between items-baseline gap-3">
-          <h3 className="!font-[family-name:var(--font-mono)] !text-[0.76rem] !font-medium leading-[1.3] tracking-[0.04em] uppercase text-white">
+          <h3 className="!font-[family-name:var(--font-display)] !text-[0.96rem] !font-medium leading-[1.35] text-white">
             <Link
               href={`/products/${product.handle}`}
               className="hover:text-[var(--color-accent)] transition-colors"
@@ -130,13 +135,13 @@ export function ProductCard({
               {product.title}
             </Link>
           </h3>
-          <div className="flex items-baseline gap-2 font-[family-name:var(--font-mono)] text-[0.78rem] whitespace-nowrap">
+          <div className="flex items-baseline gap-2 text-[0.94rem] whitespace-nowrap">
             <span className="font-semibold text-white">
-              {formatMoney(product.price)}
+              {formatMoney(product.price, product.currencyCode)}
             </span>
             {onSale && product.compareAtPrice && (
-              <s className="text-white/55 text-[0.68rem]">
-                {formatMoney(product.compareAtPrice)}
+              <s className="text-white/50 text-[0.8rem]">
+                {formatMoney(product.compareAtPrice, product.currencyCode)}
               </s>
             )}
           </div>

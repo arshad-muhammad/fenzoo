@@ -8,100 +8,20 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { findVariantById } from "@/lib/catalog-utils";
 import { availableCountries } from "@/lib/theme-config";
-import type { CartItem, CartState, CountryLocale } from "@/lib/types";
+import type { CartState, CountryLocale } from "@/lib/types";
 
-const CART_STORAGE_KEY = "fenzo_holiday_cart_v1";
 const LOCALE_STORAGE_KEY = "fenzo_holiday_locale_v2";
 
 const EMPTY_CART: CartState = {
   items: [],
   note: "",
   itemCount: 0,
+  subtotalPrice: 0,
   totalPrice: 0,
 };
-
-function recomputeTotals(
-  items: CartItem[],
-  note: string,
-  id?: string,
-  checkoutUrl?: string
-): CartState {
-  const itemCount = items.reduce((acc, item) => acc + item.quantity, 0);
-  const totalPrice = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  return { id, checkoutUrl, items, note, itemCount, totalPrice };
-}
-
-interface PersistedSnapshot {
-  cart: CartState;
-  country: CountryLocale;
-}
-
-const SERVER_SNAPSHOT: PersistedSnapshot = {
-  cart: EMPTY_CART,
-  country: availableCountries[0],
-};
-
-let clientSnapshot: PersistedSnapshot | null = null;
-const listeners = new Set<() => void>();
-
-function readInitialClientSnapshot(): PersistedSnapshot {
-  if (clientSnapshot) return clientSnapshot;
-
-  let cart = EMPTY_CART;
-  let country = availableCountries[0];
-
-  if (typeof window !== "undefined") {
-    try {
-      const savedCart = window.localStorage.getItem(CART_STORAGE_KEY);
-      if (savedCart) {
-        const parsed = JSON.parse(savedCart) as CartState;
-        if (parsed && Array.isArray(parsed.items)) {
-          cart = recomputeTotals(
-            parsed.items,
-            parsed.note || "",
-            parsed.id,
-            parsed.checkoutUrl
-          );
-        }
-      }
-      const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (savedLocale) {
-        const found = availableCountries.find((c) => c.isoCode === savedLocale);
-        if (found) country = found;
-      }
-    } catch {
-      // ignore corrupted storage
-    }
-  }
-
-  clientSnapshot = { cart, country };
-  return clientSnapshot;
-}
-
-function updateSnapshot(updater: (prev: PersistedSnapshot) => PersistedSnapshot) {
-  const current = readInitialClientSnapshot();
-  const next = updater(current);
-  clientSnapshot = next;
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next.cart));
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, next.country.isoCode);
-    } catch {
-      // ignore quota error
-    }
-  }
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
 
 interface AddToCartInput {
   variantId: string;
@@ -112,6 +32,7 @@ interface AddToCartInput {
     title: string;
     variantTitle?: string;
     price: number;
+    currencyCode?: string;
     image?: string | null;
   };
 }
@@ -122,48 +43,126 @@ export interface NfcTrackSetting {
   audioUrl?: string;
 }
 
+interface CartActionResult {
+  ok: boolean;
+  error?: string;
+  checkoutUrl?: string;
+}
+
 interface StoreContextValue {
   cart: CartState;
   isDrawerOpen: boolean;
+  isLoadingCart: boolean;
   isSyncing: boolean;
+  cartError: string | null;
   country: CountryLocale;
   nfcTracks: Record<string, NfcTrackSetting>;
   setCountryByCode: (isoCode: string) => void;
-  formatMoney: (centsUsd: number) => string;
+  formatMoney: (minorUnits: number, currencyCode?: string) => string;
   openDrawer: () => void;
   closeDrawer: () => void;
-  addToCart: (input: AddToCartInput) => Promise<void>;
-  updateItemQuantity: (key: string, quantity: number) => Promise<void>;
-  removeItem: (key: string) => Promise<void>;
+  clearCartError: () => void;
+  refreshCart: () => Promise<void>;
+  addToCart: (input: AddToCartInput) => Promise<CartActionResult>;
+  buyNow: (input: {
+    variantId: string;
+    quantity?: number;
+  }) => Promise<CartActionResult>;
+  updateItemQuantity: (
+    lineId: string,
+    quantity: number
+  ) => Promise<CartActionResult>;
+  removeItem: (lineId: string) => Promise<CartActionResult>;
   updateNote: (note: string) => Promise<void>;
-  checkout: (email?: string) => Promise<{ orderNumber?: string }>;
-  clearCart: () => void;
+  checkout: (email?: string) => Promise<CartActionResult>;
+  clearCart: () => Promise<void>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const snapshot = useSyncExternalStore(
-    subscribe,
-    readInitialClientSnapshot,
-    () => SERVER_SNAPSHOT
-  );
+  const [cart, setCart] = useState<CartState>(EMPTY_CART);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isLoadingCart, setIsLoadingCart] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [nfcTracks, setNfcTracks] = useState<Record<string, NfcTrackSetting>>({});
+  const [cartError, setCartError] = useState<string | null>(null);
+  const [country, setCountry] = useState<CountryLocale>(availableCountries[0]);
+  const [nfcTracks, setNfcTracks] = useState<Record<string, NfcTrackSetting>>(
+    {}
+  );
   const noteTimerRef = useRef<number | null>(null);
-
-  const { cart, country } = snapshot;
 
   const setCountryByCode = useCallback((isoCode: string) => {
     const found = availableCountries.find((c) => c.isoCode === isoCode);
     if (found) {
-      updateSnapshot((prev) => ({ ...prev, country: found }));
+      setCountry(found);
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem(LOCALE_STORAGE_KEY, found.isoCode);
+        } catch {
+          // ignore storage error
+        }
+      }
+    }
+  }, []);
+
+  const refreshCart = useCallback(async (showLoading = false) => {
+    if (showLoading) setIsLoadingCart(true);
+    try {
+      const res = await fetch("/api/cart", { cache: "no-store" });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        cart?: CartState;
+        error?: string;
+        code?: string;
+      };
+      if (res.ok && data.ok && data.cart) {
+        setCart(data.cart);
+        setCartError(null);
+      } else if (data.code !== "SHOPIFY_UNCONFIGURED" && data.error) {
+        setCartError(data.error);
+      }
+    } catch {
+      // keep empty cart if offline
+    } finally {
+      setIsLoadingCart(false);
     }
   }, []);
 
   useEffect(() => {
     let active = true;
+
+    void fetch("/api/cart", { cache: "no-store" })
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(
+        ({
+          ok,
+          data,
+        }: {
+          ok: boolean;
+          data: {
+            ok?: boolean;
+            cart?: CartState;
+            error?: string;
+            code?: string;
+          };
+        }) => {
+          if (!active) return;
+          if (ok && data.ok && data.cart) {
+            setCart(data.cart);
+            setCartError(null);
+          } else if (data.code !== "SHOPIFY_UNCONFIGURED" && data.error) {
+            setCartError(data.error);
+          }
+        }
+      )
+      .catch(() => {
+        // keep empty cart if offline
+      })
+      .finally(() => {
+        if (active) setIsLoadingCart(false);
+      });
+
     fetch("/api/store-settings", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then(
@@ -176,309 +175,294 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             };
           } | null
         ) => {
-          if (!active || !data?.ok || !data.settings) return;
+          if (!active) return;
+          if (typeof window !== "undefined") {
+            try {
+              const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+              if (savedLocale) {
+                const found = availableCountries.find(
+                  (c) => c.isoCode === savedLocale
+                );
+                if (found) setCountry(found);
+              }
+            } catch {
+              // ignore storage error
+            }
+          }
+          if (!data?.ok || !data.settings) return;
           if (data.settings.nfcTracks) {
             setNfcTracks(data.settings.nfcTracks);
-          }
-          if (data.settings.countryIso) {
-            const found = availableCountries.find(
-              (c) => c.isoCode === data.settings!.countryIso
-            );
-            if (found) {
-              updateSnapshot((prev) =>
-                prev.country.isoCode === found.isoCode
-                  ? prev
-                  : { ...prev, country: found }
-              );
-            }
           }
         }
       )
       .catch(() => {
-        // ignore standalone static mode
+        // ignore standalone settings error
       });
+
     return () => {
       active = false;
+      if (noteTimerRef.current) {
+        window.clearTimeout(noteTimerRef.current);
+      }
     };
   }, []);
 
   const formatMoney = useCallback(
-    (baseCents: number) => {
-      const converted = (baseCents / 100) * country.rateFromBase;
-      if (country.currencyCode === "INR") {
-        return `${country.symbol}${Math.round(converted).toLocaleString("en-IN")}`;
+    (minorUnits: number, currencyCode?: string) => {
+      const code = currencyCode || cart.currencyCode || country.currencyCode;
+      const amount = minorUnits / 100;
+      try {
+        return new Intl.NumberFormat(undefined, {
+          style: "currency",
+          currency: code,
+          minimumFractionDigits: code === "JPY" ? 0 : 2,
+          maximumFractionDigits: code === "JPY" ? 0 : 2,
+        }).format(amount);
+      } catch {
+        return `${code} ${amount.toFixed(2)}`;
       }
-      return `${country.symbol}${converted.toFixed(2)}`;
     },
-    [country]
+    [cart.currencyCode, country.currencyCode]
   );
 
   const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
+  const clearCartError = useCallback(() => setCartError(null), []);
 
   const addToCart = useCallback(
-    async ({ variantId, quantity = 1, product }: AddToCartInput) => {
+    async ({ variantId, quantity = 1 }: AddToCartInput): Promise<CartActionResult> => {
       setIsSyncing(true);
+      setCartError(null);
       try {
         const res = await fetch("/api/cart", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "add",
-            cartId: cart.id,
             variantId,
             quantity,
           }),
         });
-        if (res.ok) {
-          const data = (await res.json()) as { mode: string; cart?: CartState };
-          if ((data.mode === "express" || data.mode === "shopify") && data.cart) {
-            updateSnapshot((prev) => ({ ...prev, cart: data.cart! }));
-            setIsDrawerOpen(true);
-            return;
-          }
+        const data = (await res.json()) as {
+          ok?: boolean;
+          cart?: CartState;
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok || !data.cart) {
+          const msg = data.error || "Unable to add item to bag.";
+          setCartError(msg);
+          return { ok: false, error: msg };
         }
+
+        setCart(data.cart);
+        setIsDrawerOpen(true);
+        return { ok: true };
       } catch {
-        // fall through to local cart
+        const msg = "Network error while updating your bag.";
+        setCartError(msg);
+        return { ok: false, error: msg };
       } finally {
         setIsSyncing(false);
       }
+    },
+    []
+  );
 
-      updateSnapshot((prev) => {
-        const existing = prev.cart.items.find((item) => item.variantId === variantId);
-        if (existing) {
-          const updated = prev.cart.items.map((item) =>
-            item.variantId === variantId
-              ? { ...item, quantity: item.quantity + quantity }
-              : item
-          );
-          return {
-            ...prev,
-            cart: recomputeTotals(
-              updated,
-              prev.cart.note,
-              prev.cart.id,
-              prev.cart.checkoutUrl
-            ),
-          };
+  const buyNow = useCallback(
+    async ({
+      variantId,
+      quantity = 1,
+    }: {
+      variantId: string;
+      quantity?: number;
+    }): Promise<CartActionResult> => {
+      setIsSyncing(true);
+      setCartError(null);
+      try {
+        const res = await fetch("/api/cart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "buy_now",
+            variantId,
+            quantity,
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          checkoutUrl?: string;
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok || !data.checkoutUrl) {
+          const msg = data.error || "Unable to start Shopify checkout.";
+          setCartError(msg);
+          return { ok: false, error: msg };
         }
 
-        const catalogMatch = !product ? findVariantById(variantId) : null;
-        const variantObj = catalogMatch?.product.variants.find(
-          (v) => v.id === variantId
-        );
-
-        const newItem: CartItem = product
-          ? {
-              key: variantId,
-              variantId,
-              productId: product.id,
-              handle: product.handle,
-              title: product.title,
-              variantTitle: product.variantTitle || "",
-              price: product.price,
-              quantity,
-              image: product.image ?? null,
-              url: `/products/${product.handle}`,
-            }
-          : {
-              key: variantId,
-              variantId,
-              productId: catalogMatch?.product.id || variantId,
-              handle: catalogMatch?.product.handle || "",
-              title: catalogMatch?.product.title || "Holiday Item",
-              variantTitle:
-                variantObj && variantObj.title !== "Default Title"
-                  ? variantObj.title
-                  : "",
-              price: variantObj?.price ?? 0,
-              quantity,
-              image: catalogMatch?.product.featuredMedia?.url ?? null,
-              url: `/products/${catalogMatch?.product.handle || ""}`,
-            };
-
-        return {
-          ...prev,
-          cart: recomputeTotals(
-            [...prev.cart.items, newItem],
-            prev.cart.note,
-            prev.cart.id,
-            prev.cart.checkoutUrl
-          ),
-        };
-      });
-      setIsDrawerOpen(true);
+        window.location.assign(data.checkoutUrl);
+        return { ok: true, checkoutUrl: data.checkoutUrl };
+      } catch {
+        const msg = "Network error while creating checkout.";
+        setCartError(msg);
+        return { ok: false, error: msg };
+      } finally {
+        setIsSyncing(false);
+      }
     },
-    [cart.id]
+    []
   );
 
   const updateItemQuantity = useCallback(
-    async (key: string, quantity: number) => {
-      if (cart.id) {
-        try {
-          const action = quantity <= 0 ? "remove" : "update";
-          const res = await fetch("/api/cart", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action,
-              cartId: cart.id,
-              lineId: key,
-              quantity,
-            }),
-          });
-          if (res.ok) {
-            const data = (await res.json()) as { mode: string; cart?: CartState };
-            if ((data.mode === "express" || data.mode === "shopify") && data.cart) {
-              updateSnapshot((prev) => ({ ...prev, cart: data.cart! }));
-              return;
-            }
-          }
-        } catch {
-          // ignore
-        }
-      }
-
-      updateSnapshot((prev) => {
-        const nextItems =
-          quantity <= 0
-            ? prev.cart.items.filter((item) => item.key !== key)
-            : prev.cart.items.map((item) =>
-                item.key === key ? { ...item, quantity } : item
-              );
-        return {
-          ...prev,
-          cart: recomputeTotals(
-            nextItems,
-            prev.cart.note,
-            prev.cart.id,
-            prev.cart.checkoutUrl
-          ),
+    async (lineId: string, quantity: number): Promise<CartActionResult> => {
+      setIsSyncing(true);
+      setCartError(null);
+      try {
+        const action = quantity <= 0 ? "remove" : "update";
+        const res = await fetch("/api/cart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action,
+            lineId,
+            quantity,
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          cart?: CartState;
+          error?: string;
         };
-      });
+
+        if (!res.ok || !data.ok || !data.cart) {
+          const msg = data.error || "Unable to update quantity.";
+          setCartError(msg);
+          return { ok: false, error: msg };
+        }
+
+        setCart(data.cart);
+        return { ok: true };
+      } catch {
+        const msg = "Network error while updating quantity.";
+        setCartError(msg);
+        return { ok: false, error: msg };
+      } finally {
+        setIsSyncing(false);
+      }
     },
-    [cart.id]
+    []
   );
 
   const removeItem = useCallback(
-    async (key: string) => {
-      await updateItemQuantity(key, 0);
+    async (lineId: string): Promise<CartActionResult> => {
+      return updateItemQuantity(lineId, 0);
     },
     [updateItemQuantity]
   );
 
-  const updateNote = useCallback(
-    async (note: string) => {
-      updateSnapshot((prev) => ({
-        ...prev,
-        cart: { ...prev.cart, note },
-      }));
+  const updateNote = useCallback(async (note: string) => {
+    setCart((prev) => ({ ...prev, note }));
+    if (noteTimerRef.current) {
+      window.clearTimeout(noteTimerRef.current);
+    }
+    noteTimerRef.current = window.setTimeout(() => {
+      void fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "note", note }),
+      })
+        .then(async (res) => {
+          const data = (await res.json()) as {
+            ok?: boolean;
+            cart?: CartState;
+            error?: string;
+          };
+          if (res.ok && data.ok && data.cart) {
+            setCart(data.cart);
+          }
+        })
+        .catch(() => {
+          // ignore background note failure
+        });
+    }, 400);
+  }, []);
 
-      if (cart.id) {
-        if (noteTimerRef.current) {
-          window.clearTimeout(noteTimerRef.current);
-        }
-        noteTimerRef.current = window.setTimeout(() => {
-          void fetch("/api/cart", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "note", cartId: cart.id, note }),
-          }).catch(() => {});
-        }, 350);
+  const clearCart = useCallback(async () => {
+    setIsSyncing(true);
+    setCartError(null);
+    try {
+      const res = await fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "clear" }),
+      });
+      if (res.ok) {
+        setCart(EMPTY_CART);
       }
-    },
-    [cart.id]
-  );
-
-  const clearCart = useCallback(() => {
-    updateSnapshot((prev) => ({ ...prev, cart: EMPTY_CART }));
+    } finally {
+      setIsSyncing(false);
+    }
   }, []);
 
   const checkout = useCallback(
-    async (email?: string): Promise<{ orderNumber?: string }> => {
-      if (cart.checkoutUrl) {
-        window.location.href = cart.checkoutUrl;
-        return {};
-      }
-      if (cart.id) {
-        try {
-          const res = await fetch("/api/cart", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "checkout", cartId: cart.id, email }),
-          });
-          if (res.ok) {
-            const data = (await res.json()) as {
-              mode: string;
-              order?: { orderNumber: string };
-            };
-            if (data.mode === "express" && data.order) {
-              clearCart();
-              return { orderNumber: data.order.orderNumber };
-            }
-          }
-        } catch {
-          // fall through to standalone order persistence
-        }
-      }
-
-      // Record standalone order via /api/admin/orders so it appears in local-admin
-      const fallbackOrderNumber = `FNZ-${Math.floor(100000 + Math.random() * 900000)}`;
+    async (email?: string): Promise<CartActionResult> => {
+      setIsSyncing(true);
+      setCartError(null);
       try {
-        const res = await fetch("/api/admin/orders", {
+        const res = await fetch("/api/cart", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderNumber: fallbackOrderNumber,
-            customerEmail: email || null,
-            note: cart.note,
-            totalPrice: cart.totalPrice,
-            currencyCode: country.currencyCode,
-            items: cart.items.map((item, idx) => ({
-              key: item.key,
-              lineId: item.lineId ?? String(idx + 1),
-              variantId: item.variantId,
-              productId: item.productId,
-              handle: item.handle,
-              title: item.title,
-              variantTitle: item.variantTitle,
-              price: item.price,
-              quantity: item.quantity,
-              image: item.image,
-              url: item.url,
-            })),
-          }),
+          body: JSON.stringify({ action: "checkout", email }),
         });
-        if (res.ok) {
-          const created = (await res.json()) as {
-            ok: boolean;
-            order?: { orderNumber: string };
-          };
-          clearCart();
-          return { orderNumber: created.order?.orderNumber || fallbackOrderNumber };
-        }
-      } catch {
-        // ignore network failure in offline static mode
-      }
+        const data = (await res.json()) as {
+          ok?: boolean;
+          checkoutUrl?: string;
+          cart?: CartState;
+          error?: string;
+        };
 
-      clearCart();
-      return { orderNumber: fallbackOrderNumber };
+        if (data.cart) {
+          setCart(data.cart);
+        }
+
+        if (!res.ok || !data.ok || !data.checkoutUrl) {
+          const msg =
+            data.error || "Unable to retrieve Shopify checkout URL.";
+          setCartError(msg);
+          return { ok: false, error: msg };
+        }
+
+        window.location.assign(data.checkoutUrl);
+        return { ok: true, checkoutUrl: data.checkoutUrl };
+      } catch {
+        const msg = "Network error while redirecting to checkout.";
+        setCartError(msg);
+        return { ok: false, error: msg };
+      } finally {
+        setIsSyncing(false);
+      }
     },
-    [cart.checkoutUrl, cart.id, cart.items, cart.note, cart.totalPrice, clearCart, country.currencyCode]
+    []
   );
 
   const value = useMemo(
     () => ({
       cart,
       isDrawerOpen,
+      isLoadingCart,
       isSyncing,
+      cartError,
       country,
       nfcTracks,
       setCountryByCode,
       formatMoney,
       openDrawer,
       closeDrawer,
+      clearCartError,
+      refreshCart,
       addToCart,
+      buyNow,
       updateItemQuantity,
       removeItem,
       updateNote,
@@ -488,14 +472,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [
       cart,
       isDrawerOpen,
+      isLoadingCart,
       isSyncing,
+      cartError,
       country,
       nfcTracks,
       setCountryByCode,
       formatMoney,
       openDrawer,
       closeDrawer,
+      clearCartError,
+      refreshCart,
       addToCart,
+      buyNow,
       updateItemQuantity,
       removeItem,
       updateNote,
@@ -504,7 +493,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ]
   );
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+  );
 }
 
 export function useStore() {

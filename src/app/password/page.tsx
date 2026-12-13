@@ -20,7 +20,7 @@ export default function PasswordPage() {
   };
 
   return (
-    <section className="section-pad">
+    <section data-password-page className="section-pad">
       <div
         className="fenzo-container min-h-[70dvh] grid place-content-center justify-items-center text-center gap-5"
         data-reveal="up"

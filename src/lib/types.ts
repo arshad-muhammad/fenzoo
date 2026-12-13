@@ -1,5 +1,5 @@
 export interface Money {
-  amount: number; // stored in cents for standalone precision
+  amount: number; // stored in minor currency units (cents / paise)
   currencyCode: string;
 }
 
@@ -19,9 +19,11 @@ export interface ProductVariant {
   id: string;
   title: string;
   available: boolean;
-  price: number; // cents
-  compareAtPrice?: number | null; // cents
+  price: number; // minor currency units
+  compareAtPrice?: number | null; // minor currency units
+  currencyCode?: string;
   options: string[];
+  image?: ProductImage | null;
 }
 
 export interface Product {
@@ -30,9 +32,13 @@ export interface Product {
   title: string;
   vendor: string;
   description: string;
+  descriptionHtml?: string;
+  productType?: string;
+  tags?: string[];
   available: boolean;
-  price: number; // cents
-  compareAtPrice?: number | null; // cents
+  price: number; // minor currency units
+  compareAtPrice?: number | null; // minor currency units
+  currencyCode?: string;
   featuredMedia: ProductImage | null;
   media: ProductImage[];
   options: ProductOption[];
@@ -41,6 +47,18 @@ export interface Product {
   collections: string[];
   bestsellerRank?: number;
   createdAt: string;
+}
+
+export interface PageInfo {
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  endCursor: string | null;
+  startCursor: string | null;
+}
+
+export interface PaginatedProducts {
+  products: Product[];
+  pageInfo: PageInfo;
 }
 
 export interface Collection {
@@ -78,7 +96,8 @@ export interface CartItem {
   handle: string;
   title: string;
   variantTitle: string;
-  price: number; // cents per unit
+  price: number; // minor currency units per unit
+  currencyCode?: string;
   quantity: number;
   image: string | null;
   url: string;
@@ -87,11 +106,15 @@ export interface CartItem {
 export interface CartState {
   id?: string;
   checkoutUrl?: string;
+  currencyCode?: string;
   items: CartItem[];
   note: string;
   itemCount: number;
-  totalPrice: number; // cents
+  subtotalPrice?: number;
+  totalPrice: number; // minor currency units
 }
+
+export type CatalogStatus = "ok" | "unconfigured" | "error";
 
 export interface CountryLocale {
   isoCode: string;

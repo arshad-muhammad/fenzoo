@@ -151,7 +151,6 @@ function VinylDiscVisual({
 
   return (
     <div className={`relative rounded-full select-none ${className}`}>
-      {/* Rotating Disc Layer (Vinyl Grooves + Cute Colored Label) */}
       <div
         className={`relative w-full h-full rounded-full ${
           spinning ? "animate-vinyl-spin" : ""
@@ -165,7 +164,6 @@ function VinylDiscVisual({
           className="object-cover rounded-full pointer-events-none"
         />
 
-        {/* Cute Girly Colored Center Label SVG */}
         <svg
           viewBox="0 0 100 100"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[54%] h-[54%] pointer-events-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
@@ -216,7 +214,6 @@ function VinylDiscVisual({
         </svg>
       </div>
 
-      {/* Stationary Brushed-Silver Center Spindle Hub */}
       <span
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[17%] h-[17%] rounded-full border border-black/25 shadow-sm pointer-events-none"
         style={{
@@ -248,6 +245,7 @@ export function Hero3DStage({
     onLandedRef.current = onDiscLanded;
   }, [onDiscLanded]);
 
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [flightState, setFlightState] = useState<{
     idx: number;
     left: number;
@@ -311,179 +309,243 @@ export function Hero3DStage({
     };
   }, [flyingRequest]);
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -y * 8, ry: x * 10 });
+  };
+
   const dockedDisc = dockedDiscIdx !== null ? (discs[dockedDiscIdx] ?? null) : null;
   const flyingIdx = flightState ? flightState.idx : null;
+  const activeGlow = dockedDisc?.glow ?? "rgba(255, 200, 210, 0.5)";
 
   return (
     <div
       ref={stageRef}
-      className="relative w-full max-w-[540px] flex flex-col items-center gap-4 select-none"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+      className="relative w-full max-w-[520px] flex flex-col items-center gap-3.5 select-none"
     >
-      {/* 1. Stationary Real Left-Facing Product Cutout (No Box / No Background) */}
-      <div className="relative w-[250px] sm:w-[278px] aspect-[518/632] shrink-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-player-cutout.png"
-          alt="Magnetic NFC Vinyl Speaker"
-          className="w-full h-full object-contain drop-shadow-[0_28px_46px_rgba(12,20,28,0.44)] pointer-events-none"
+      {/* Floating 3D-Tilt Speaker Cutout with Ambient Glow & Acoustic Rings */}
+      <div className="relative flex items-center justify-center">
+        {/* Dynamic Ambient Glow Halo */}
+        <div
+          aria-hidden="true"
+          className="absolute w-[290px] h-[290px] rounded-full blur-[54px] transition-all duration-700 pointer-events-none"
+          style={{
+            background: isPlaying
+              ? `radial-gradient(circle, ${activeGlow} 0%, rgba(255,255,255,0.08) 45%, transparent 72%)`
+              : "radial-gradient(circle, rgba(255,205,214,0.28) 0%, transparent 68%)",
+            opacity: isPlaying ? 0.52 : 0.34,
+          }}
         />
 
-        {/* Exact Centered Platter Target — slightly smaller than silver ring, zero rotation wobble */}
-        <div
-          ref={platterRef}
-          style={{
-            left: "54.15%",
-            top: "45.65%",
-            width: "41.8%",
-            transform: "translate(-50%, -50%) scaleX(0.945)",
-          }}
-          className="absolute aspect-square pointer-events-none"
-        >
-          {dockedDisc && (
-            <VinylDiscVisual
-              disc={dockedDisc}
-              spinning={isPlaying}
-              className="w-full h-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.42)]"
+        {/* Subtle Acoustic Rings when Playing */}
+        {isPlaying && (
+          <>
+            <span
+              aria-hidden="true"
+              className="acoustic-ring w-[230px] h-[230px]"
             />
-          )}
+            <span
+              aria-hidden="true"
+              className="acoustic-ring acoustic-ring--delay w-[230px] h-[230px]"
+            />
+          </>
+        )}
+
+        <div
+          className="hero-float transition-transform duration-300 ease-out"
+          style={{
+            transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          }}
+        >
+          <div className="relative w-[196px] sm:w-[218px] xl:w-[240px] aspect-[518/632] shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/hero-player-cutout.png"
+              alt="Magnetic NFC Vinyl Speaker"
+              className="w-full h-full object-contain drop-shadow-[0_28px_46px_rgba(24,3,7,0.52)] pointer-events-none"
+            />
+
+            <div
+              ref={platterRef}
+              style={{
+                left: "54.15%",
+                top: "45.65%",
+                width: "41.8%",
+                transform: "translate(-50%, -50%) scaleX(0.945)",
+              }}
+              className="absolute aspect-square pointer-events-none"
+            >
+              {dockedDisc && (
+                <VinylDiscVisual
+                  disc={dockedDisc}
+                  spinning={isPlaying}
+                  className="w-full h-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.42)]"
+                />
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* 2. Previous / Play-Pause / Next Buttons Directly Below Product */}
-      <div className="flex items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={onPrev}
-          aria-label="Previous NFC disc"
-          className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white grid place-items-center cursor-pointer transition-all hover:bg-white hover:text-[#16202a]"
-        >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={onTogglePlay}
-          aria-label={isPlaying ? "Pause music" : "Play music"}
-          className="w-12 h-12 rounded-full bg-white text-[#16202a] shadow-[0_10px_28px_rgba(12,20,28,0.34)] grid place-items-center cursor-pointer transition-transform hover:scale-105"
-        >
-          {isPlaying ? (
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" />
-            </svg>
-          ) : (
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="translate-x-[1px]"
-              aria-hidden="true"
-            >
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onNext}
-          aria-label="Next NFC disc"
-          className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white grid place-items-center cursor-pointer transition-all hover:bg-white hover:text-[#16202a]"
-        >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
-          </svg>
-        </button>
-      </div>
-
-      {/* 3. Aligned Row of 5 Cute Colored NFC Disc Cards with Song Names */}
-      <div className="w-full grid grid-cols-5 max-sm:grid-cols-3 gap-2.5 pt-1">
-        {discs.map((disc, idx) => {
-          const theme = CUTE_DISC_THEMES[disc.id] ?? CUTE_DISC_THEMES.butter;
-          const songText = getDiscShortSong(disc);
-          const isDocked = dockedDiscIdx === idx;
-          const isFlyingThis = flyingIdx === idx;
-          const isActive = isDocked && isPlaying;
-
-          return (
+      {/* Sculpted Frosted Liquid-Glass Sound Dock */}
+      <div className="glass-surface w-full rounded-[26px] p-3.5 sm:p-4 grid gap-3">
+        {/* Top Row: Transport Controls + Now Playing Pill */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
             <button
-              key={disc.id}
               type="button"
-              onClick={() => onDiscClick(idx)}
-              title={disc.trackTitle}
-              className="group flex flex-col items-center gap-2 cursor-pointer bg-transparent border-0 p-0"
+              onClick={onPrev}
+              aria-label="Previous NFC disc"
+              className="glass-icon-btn w-9 h-9"
             >
-              {/* Circular NFC Disc Tray Slot */}
-              <div
-                ref={(el) => {
-                  slotRefs.current[idx] = el;
-                }}
-                className={`relative w-[60px] h-[60px] sm:w-[66px] sm:h-[66px] rounded-full transition-transform duration-300 ${
-                  !isDocked && !isFlyingThis
-                    ? "group-hover:-translate-y-1.5 group-hover:scale-105"
-                    : ""
-                }`}
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
               >
-                <span
-                  className={`absolute inset-0 rounded-full border-2 transition-opacity duration-300 ${
-                    isDocked
-                      ? "border-white/75 bg-[#16222e]/25 opacity-100"
-                      : "border-white/20 opacity-0"
-                  }`}
-                />
-
-                {!isDocked && !isFlyingThis && (
-                  <VinylDiscVisual
-                    disc={disc}
-                    className="w-full h-full drop-shadow-[0_10px_18px_rgba(12,20,28,0.38)]"
-                  />
-                )}
-              </div>
-
-              {/* Song Name Pill Aligned Beneath Disc */}
-              <span
-                className={`w-full px-2 py-1.5 rounded-full border backdrop-blur-md flex items-center justify-center gap-1.5 transition-all ${
-                  isActive
-                    ? "bg-white text-[#16202a] border-white shadow-[0_8px_20px_rgba(12,20,28,0.28)]"
-                    : isDocked
-                      ? "bg-white/25 text-white border-white/60"
-                      : "bg-[#16222e]/45 text-white/90 border-white/20 group-hover:bg-white/18 group-hover:border-white/45"
-                }`}
-              >
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: theme.bgOuter }}
-                />
-                <span className="font-[family-name:var(--font-mono)] text-[0.54rem] font-semibold tracking-[0.03em] truncate">
-                  {songText}
-                </span>
-              </span>
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+              </svg>
             </button>
-          );
-        })}
+
+            <button
+              type="button"
+              onClick={onTogglePlay}
+              aria-label={isPlaying ? "Pause music" : "Play music"}
+              className="glass-icon-btn glass-icon-btn--bright w-10 h-10"
+            >
+              {isPlaying ? (
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" />
+                </svg>
+              ) : (
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="translate-x-[1px]"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onNext}
+              aria-label="Next NFC disc"
+              className="glass-icon-btn w-9 h-9"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/14 text-[0.76rem] text-white/88">
+            {isPlaying ? (
+              <span
+                className="inline-flex items-end gap-[2.5px] h-3 text-[var(--color-accent)]"
+                aria-hidden="true"
+              >
+                <span className="eq-bar" style={{ animationDelay: "0ms" }} />
+                <span className="eq-bar" style={{ animationDelay: "180ms" }} />
+                <span className="eq-bar" style={{ animationDelay: "340ms" }} />
+                <span className="eq-bar" style={{ animationDelay: "120ms" }} />
+              </span>
+            ) : (
+              <span className="w-2 h-2 rounded-full bg-white/45" />
+            )}
+            <span className="font-medium truncate max-w-[18ch]">
+              {dockedDisc ? getDiscShortSong(dockedDisc) : "Tap a disc to play"}
+            </span>
+          </div>
+        </div>
+
+        {/* 5 Interactive NFC Discs */}
+        <div className="w-full grid grid-cols-5 max-sm:grid-cols-3 gap-2">
+          {discs.map((disc, idx) => {
+            const theme = CUTE_DISC_THEMES[disc.id] ?? CUTE_DISC_THEMES.butter;
+            const songText = getDiscShortSong(disc);
+            const isDocked = dockedDiscIdx === idx;
+            const isFlyingThis = flyingIdx === idx;
+            const isActive = isDocked && isPlaying;
+
+            return (
+              <button
+                key={disc.id}
+                type="button"
+                onClick={() => onDiscClick(idx)}
+                title={disc.trackTitle}
+                className="group flex flex-col items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0"
+              >
+                <div
+                  ref={(el) => {
+                    slotRefs.current[idx] = el;
+                  }}
+                  className={`relative w-[46px] h-[46px] xl:w-[52px] xl:h-[52px] rounded-full transition-transform duration-300 ${
+                    !isDocked && !isFlyingThis
+                      ? "group-hover:-translate-y-1.5 group-hover:scale-105"
+                      : ""
+                  }`}
+                >
+                  <span
+                    className={`absolute inset-0 rounded-full border transition-opacity duration-300 ${
+                      isDocked
+                        ? "border-white/55 bg-white/10 opacity-100"
+                        : "border-white/20 opacity-0"
+                    }`}
+                  />
+
+                  {!isDocked && !isFlyingThis && (
+                    <VinylDiscVisual
+                      disc={disc}
+                      className="w-full h-full drop-shadow-[0_8px_14px_rgba(24,3,7,0.38)]"
+                    />
+                  )}
+                </div>
+
+                <span
+                  className={`glass-pill w-full px-2 py-1 text-[0.68rem] font-medium ${
+                    isActive
+                      ? "is-active"
+                      : isDocked
+                        ? "!bg-white/22 !text-white !border-white/50"
+                        : ""
+                  }`}
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: theme.bgOuter }}
+                  />
+                  <span className="truncate">{songText}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* 4. Smooth GPU-Accelerated Flying NFC Disc Overlay (Tray -> Exact Player Platter) */}
+      {/* Smooth Flying NFC Disc Overlay */}
       {flightState && (
         <div
           style={{
@@ -502,7 +564,7 @@ export function Hero3DStage({
         >
           <VinylDiscVisual
             disc={discs[flightState.idx] ?? HERO_NFC_DISCS[flightState.idx]}
-            className="w-full h-full drop-shadow-[0_18px_30px_rgba(12,20,28,0.5)]"
+            className="w-full h-full drop-shadow-[0_18px_30px_rgba(24,3,7,0.5)]"
           />
         </div>
       )}
