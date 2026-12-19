@@ -23,7 +23,7 @@ export async function generateMetadata({
   if (!product) {
     return buildPageMetadata({
       title: "Product",
-      description: "Explore FENZO products.",
+      description: "Explore FENZOO products.",
       path: `/products/${handle}`,
       noIndex: true,
     });

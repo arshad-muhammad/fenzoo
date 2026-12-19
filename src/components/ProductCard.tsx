@@ -95,11 +95,11 @@ export function ProductCard({
         {(!isAvailable || onSale) && (
           <div className="absolute top-2.5 left-2.5 pointer-events-none">
             {!isAvailable ? (
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-[0.72rem] font-medium bg-[#2b050a]/80 backdrop-blur-md border border-white/20 text-white">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-[0.72rem] font-medium bg-[#22071f]/80 backdrop-blur-md border border-white/20 text-white">
                 {messages.product.soldOut}
               </span>
             ) : (
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-[0.72rem] font-medium bg-[#2b050a]/80 backdrop-blur-md border border-white/20 text-white">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-[0.72rem] font-medium bg-[#22071f]/80 backdrop-blur-md border border-white/20 text-white">
                 {messages.product.sale}
               </span>
             )}

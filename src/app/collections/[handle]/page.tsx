@@ -21,7 +21,7 @@ export async function generateMetadata({
   if (!result.collection) {
     return buildPageMetadata({
       title: handle === "all" ? "All Products" : "Collection",
-      description: "Browse FENZO collections and products.",
+      description: "Browse FENZOO collections and products.",
       path: `/collections/${handle}`,
     });
   }
@@ -30,7 +30,7 @@ export async function generateMetadata({
     title: result.collection.title,
     description:
       summarizeDescription(result.collection.description, 160) ||
-      `Browse ${result.collection.title} at FENZO.`,
+      `Browse ${result.collection.title} at FENZOO.`,
     path: `/collections/${result.collection.handle}`,
     image: result.collection.featuredImage?.url ?? null,
   });

@@ -66,7 +66,7 @@ async function bootstrap() {
 
   app.listen(port, () => {
     console.log(
-      `FENZO unified server (Next.js + Express + MySQL) ready at http://${hostname}:${port} [${
+      `FENZOO unified server (Next.js + Express + MySQL) ready at http://${hostname}:${port} [${
         dev ? "development" : "production"
       }]`
     );
@@ -74,6 +74,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((err) => {
-  console.error("Failed to start unified FENZO server:", err);
+  console.error("Failed to start unified FENZOO server:", err);
   process.exit(1);
 });

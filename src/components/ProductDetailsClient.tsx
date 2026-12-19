@@ -143,7 +143,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
           className="sticky max-md:static top-24 grid gap-4"
           data-reveal="up"
         >
-          <div className="relative aspect-square rounded-[24px] overflow-hidden border border-[var(--color-border)] bg-[#3d070f] shadow-[0_24px_56px_rgba(24,3,7,0.34)]">
+          <div className="relative aspect-square rounded-[24px] overflow-hidden border border-[var(--color-border)] bg-[#2e0a29] shadow-[0_24px_56px_rgba(22,4,20,0.34)]">
             {activeMedia ? (
               <Image
                 src={cloudinaryUrl(activeMedia.url, { width: 1200 })}
@@ -220,7 +220,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
                     onClick={() => setActiveImageIdx(idx)}
                     aria-label={`View product image ${idx + 1}`}
                     aria-pressed={selected}
-                    className={`relative aspect-square rounded-[14px] overflow-hidden border transition-all cursor-pointer p-0 bg-[#3d070f] ${
+                    className={`relative aspect-square rounded-[14px] overflow-hidden border transition-all cursor-pointer p-0 bg-[#2e0a29] ${
                       selected
                         ? "border-white ring-2 ring-white/45"
                         : "border-white/20 opacity-70 hover:opacity-100"

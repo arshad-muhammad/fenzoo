@@ -376,25 +376,22 @@ export function ChristmasHero({
         className="sticky max-lg:static top-0 min-h-[100dvh] lg:h-[100dvh] lg:min-h-[640px] w-full overflow-hidden flex items-center pt-[74px] pb-10 max-lg:pt-24 max-lg:pb-14"
         style={{
           background:
-            "radial-gradient(ellipse at 68% 36%, #9e1829 0%, #6d0e1a 52%, #4e0812 100%)",
+            "radial-gradient(ellipse at 68% 36%, #792064 0%, #531348 52%, #3b0d34 100%)",
         }}
       >
-        {/* Depth Layer: Scroll-Scrubbed Editorial Wordmark & Warm Spotlight */}
+        {/* Depth Layer: Scroll-Scrubbed Brand Logo & Warm Spotlight */}
         <div
           className="absolute inset-0 pointer-events-none select-none overflow-hidden"
           aria-hidden="true"
         >
-          <div className="hero-scrub-watermark absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 flex items-center gap-6">
+          <div className="hero-scrub-watermark absolute left-1/2 top-[47%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
             <Image
               src="/images/fenzo-ghost.png"
               alt=""
-              width={240}
-              height={208}
-              className="w-[clamp(7rem,16vw,14rem)] h-auto object-contain"
+              width={360}
+              height={312}
+              className="w-[clamp(12rem,24vw,21rem)] h-auto object-contain"
             />
-            <span className="fenzo-wordmark text-[clamp(8rem,20vw,18rem)] text-white whitespace-nowrap">
-              fenzo
-            </span>
           </div>
 
           <div
@@ -403,8 +400,8 @@ export function ChristmasHero({
               opacity: activeSlideIdx === 1 ? 1 : 0.65,
               background:
                 activeSlideIdx === 1
-                  ? "radial-gradient(circle at 72% 45%, rgba(255,212,168,0.18) 0%, transparent 52%), linear-gradient(180deg, rgba(28,3,7,0.16) 0%, transparent 28%, #4e0812 98%)"
-                  : "radial-gradient(circle at 70% 42%, rgba(255,196,208,0.15) 0%, transparent 54%), linear-gradient(180deg, rgba(28,3,7,0.16) 0%, transparent 28%, #4e0812 98%)",
+                  ? "radial-gradient(circle at 72% 45%, rgba(255,212,168,0.18) 0%, transparent 52%), linear-gradient(180deg, rgba(22,4,20,0.16) 0%, transparent 28%, #3b0d34 98%)"
+                  : "radial-gradient(circle at 70% 42%, rgba(232,184,230,0.15) 0%, transparent 54%), linear-gradient(180deg, rgba(22,4,20,0.16) 0%, transparent 28%, #3b0d34 98%)",
             }}
           />
         </div>
@@ -427,7 +424,7 @@ export function ChristmasHero({
                       onClick={() => handleSelectProduct(idx)}
                       className={`px-4 py-1.5 rounded-full text-[0.8rem] font-medium transition-all cursor-pointer border-0 max-w-[170px] truncate ${
                         selected
-                          ? "bg-white/92 text-[var(--color-ink-dark)] shadow-[0_4px_14px_rgba(24,3,7,0.28)]"
+                          ? "bg-white/92 text-[var(--color-ink-dark)] shadow-[0_4px_14px_rgba(22,4,20,0.28)]"
                           : "bg-transparent text-white/80 hover:text-white"
                       }`}
                     >
@@ -612,7 +609,7 @@ export function ChristmasHero({
                 />
 
                 <div
-                  className="hero-float relative aspect-[4/4.1] overflow-hidden rounded-[26px] border border-white/24 shadow-[0_28px_60px_rgba(24,3,7,0.45)] transition-transform duration-300 ease-out"
+                  className="hero-float relative aspect-[4/4.1] overflow-hidden rounded-[26px] border border-white/24 shadow-[0_28px_60px_rgba(22,4,20,0.45)] transition-transform duration-300 ease-out"
                   style={{
                     transform: `perspective(1000px) rotateX(${lampTilt.rx}deg) rotateY(${lampTilt.ry}deg)`,
                   }}

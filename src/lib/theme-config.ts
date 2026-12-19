@@ -1,15 +1,15 @@
 import type { CountryLocale, NavLink } from "./types";
 
 export const themeSettings = {
-  brandName: "FENZO",
-  colorBackground: "#5C0E18",
-  colorSurface: "#490A12",
-  colorSurfaceAlt: "#520C15",
-  colorText: "#FCF9F9",
-  colorTextMuted: "#E5C8CC",
-  colorPrimary: "#8F1423",
-  colorAccent: "#FFB8C3",
-  colorGold: "#FCECEF",
+  brandName: "FENZOO",
+  colorBackground: "#4A1141",
+  colorSurface: "#3A0E34",
+  colorSurfaceAlt: "#42103A",
+  colorText: "#FBF8FB",
+  colorTextMuted: "#E2C5DC",
+  colorPrimary: "#6E1C5B",
+  colorAccent: "#E4B8E8",
+  colorGold: "#FAEBF7",
   colorBorder: "rgba(255, 255, 255, 0.18)",
   headingScale: 100,
   bodyScale: 100,
@@ -51,8 +51,8 @@ export const footerLegalLinks: NavLink[] = [
 ];
 
 export const businessInfo = {
-  legalName: "FENZO",
-  supportEmail: "support@fenzo.store",
+  legalName: "FENZOO",
+  supportEmail: "support@fenzoo.store",
   supportHours: "Mon to Sat, 10:00 AM to 6:00 PM IST",
 } as const;
 
@@ -100,7 +100,7 @@ export const messages = {
     protocolTag: "",
     rightCopy: [],
     headlineLines: [],
-    copyrightLine: "© 2026 FENZO",
+    copyrightLine: "© 2026 FENZOO",
     rightsLine: "All rights reserved",
   },
   featuredCollection: {

@@ -35,7 +35,7 @@ export function HorizontalShowcase({ products }: HorizontalShowcaseProps) {
                 href={`/products/${product.handle}`}
                 className="group w-[clamp(250px,24vw,340px)] grid gap-[0.85rem] shrink-0 text-[#fcfbf9] max-md:snap-start"
               >
-                <div className="aspect-[4/5] rounded-[var(--radius-card)] overflow-hidden border border-white/20 bg-white/8 shadow-[0_24px_50px_rgba(25,3,7,0.28)]">
+                <div className="aspect-[4/5] rounded-[var(--radius-card)] overflow-hidden border border-white/20 bg-white/8 shadow-[0_24px_50px_rgba(22,4,20,0.28)]">
                   {product.featuredMedia ? (
                     <Image
                       src={product.featuredMedia.url}

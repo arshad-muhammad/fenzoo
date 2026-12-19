@@ -34,7 +34,7 @@ export function GiftCategories({ collections }: GiftCategoriesProps) {
       className="section-burgundy"
       style={{
         background:
-          "radial-gradient(circle at 22% 55%, rgba(179, 35, 54, 0.34), transparent 52%), var(--color-primary)",
+          "radial-gradient(circle at 22% 55%, rgba(157, 37, 125, 0.34), transparent 52%), var(--color-primary)",
       }}
     >
       <div className="fenzo-container">
@@ -55,7 +55,7 @@ export function GiftCategories({ collections }: GiftCategoriesProps) {
               <Link
                 key={chapter.handle}
                 href={`/collections/${chapter.handle}`}
-                className={`bento-card relative rounded-[var(--radius-card)] overflow-hidden border border-white/22 bg-white/8 shadow-[0_24px_54px_rgba(25,3,7,0.28)] block max-md:aspect-[4/3] ${
+                className={`bento-card relative rounded-[var(--radius-card)] overflow-hidden border border-white/22 bg-white/8 shadow-[0_24px_54px_rgba(22,4,20,0.28)] block max-md:aspect-[4/3] ${
                   isFirst ? "row-span-2 max-md:row-auto" : ""
                 }`}
                 data-reveal="clip"

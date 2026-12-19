@@ -8,7 +8,7 @@ import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Collections",
   description:
-    "Browse all FENZO product collections, including magnetic NFC vinyl speakers and projection lamps.",
+    "Browse all FENZOO product collections, including magnetic NFC vinyl speakers and projection lamps.",
   path: "/collections",
 });
 

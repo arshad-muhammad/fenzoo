@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { messages } from "@/lib/theme-config";
 
@@ -41,7 +42,7 @@ export function ArcticManifesto() {
       className="relative w-full overflow-hidden py-[clamp(4.5rem,8vw,7rem)]"
       style={{
         background:
-          "linear-gradient(180deg, #460710 0%, #3a050c 55%, #2c0409 100%)",
+          "linear-gradient(180deg, #360c31 0%, #2a0927 55%, #220720 100%)",
       }}
     >
       {/* Soft Horizon Backdrop */}
@@ -64,7 +65,7 @@ export function ArcticManifesto() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, #460710 0%, rgba(70,7,16,0.58) 45%, rgba(44,4,9,0.85) 85%, #2c0409 100%)",
+              "linear-gradient(180deg, #360c31 0%, rgba(54,12,49,0.58) 45%, rgba(34,7,32,0.85) 85%, #220720 100%)",
           }}
         />
       </div>
@@ -74,6 +75,10 @@ export function ArcticManifesto() {
           className="glass-surface max-w-[540px] mx-auto rounded-[28px] p-8 sm:p-11 text-center grid gap-6"
           data-reveal="up"
         >
+          <div className="flex justify-center">
+            <BrandLogo variant="mark" size="lg" />
+          </div>
+
           <div className="grid gap-2.5">
             <h2 className="!text-[clamp(1.65rem,2.8vw,2.2rem)] tracking-[-0.025em] text-white">
               {messages.crimsonBanner.heading}

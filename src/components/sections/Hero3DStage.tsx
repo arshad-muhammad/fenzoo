@@ -318,7 +318,7 @@ export function Hero3DStage({
 
   const dockedDisc = dockedDiscIdx !== null ? (discs[dockedDiscIdx] ?? null) : null;
   const flyingIdx = flightState ? flightState.idx : null;
-  const activeGlow = dockedDisc?.glow ?? "rgba(255, 200, 210, 0.5)";
+  const activeGlow = dockedDisc?.glow ?? "rgba(232, 184, 230, 0.5)";
 
   return (
     <div
@@ -336,7 +336,7 @@ export function Hero3DStage({
           style={{
             background: isPlaying
               ? `radial-gradient(circle, ${activeGlow} 0%, rgba(255,255,255,0.08) 45%, transparent 72%)`
-              : "radial-gradient(circle, rgba(255,205,214,0.28) 0%, transparent 68%)",
+              : "radial-gradient(circle, rgba(232,184,230,0.28) 0%, transparent 68%)",
             opacity: isPlaying ? 0.52 : 0.34,
           }}
         />
@@ -366,7 +366,7 @@ export function Hero3DStage({
             <img
               src="/images/hero-player-cutout.png"
               alt="Magnetic NFC Vinyl Speaker"
-              className="w-full h-full object-contain drop-shadow-[0_28px_46px_rgba(24,3,7,0.52)] pointer-events-none"
+              className="w-full h-full object-contain drop-shadow-[0_28px_46px_rgba(22,4,20,0.52)] pointer-events-none"
             />
 
             <div
@@ -519,7 +519,7 @@ export function Hero3DStage({
                   {!isDocked && !isFlyingThis && (
                     <VinylDiscVisual
                       disc={disc}
-                      className="w-full h-full drop-shadow-[0_8px_14px_rgba(24,3,7,0.38)]"
+                      className="w-full h-full drop-shadow-[0_8px_14px_rgba(22,4,20,0.38)]"
                     />
                   )}
                 </div>
@@ -564,7 +564,7 @@ export function Hero3DStage({
         >
           <VinylDiscVisual
             disc={discs[flightState.idx] ?? HERO_NFC_DISCS[flightState.idx]}
-            className="w-full h-full drop-shadow-[0_18px_30px_rgba(24,3,7,0.5)]"
+            className="w-full h-full drop-shadow-[0_18px_30px_rgba(22,4,20,0.5)]"
           />
         </div>
       )}

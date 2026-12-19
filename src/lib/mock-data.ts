@@ -133,7 +133,7 @@ export const mockCollections: Collection[] = [
       "Our two signature tactile objects: the Rotating NFC Vinyl Speaker and the Christmas Tree Projection Lamp.",
     featuredImage: {
       url: "/images/card-vinyl-speaker-v2.jpg",
-      altText: "All FENZO Products",
+      altText: "All FENZOO Products",
     },
     productHandles: mockProducts.map((p) => p.handle),
   },
@@ -203,9 +203,9 @@ export const mockPages: Record<string, StaticPage> = {
   about: {
     slug: "about",
     eyebrow: "About Us",
-    title: "About FENZO",
+    title: "About FENZOO",
     paragraphs: [
-      "FENZO is an independent online storefront specializing in tactile desk audio and ambient lighting products, including magnetic NFC vinyl music players and warm LED projection lamps.",
+      "FENZOO is an independent online storefront specializing in tactile desk audio and ambient lighting products, including magnetic NFC vinyl music players and warm LED projection lamps.",
       "Every product listed on our store is quality checked prior to dispatch and fulfilled through our verified logistics partners with end-to-end order tracking.",
       "We operate transparently with clear pricing, secure hosted checkout, and dedicated email customer support for every order.",
     ],
@@ -216,8 +216,8 @@ export const mockPages: Record<string, StaticPage> = {
     title: "Contact Us",
     paragraphs: [
       "For order inquiries, customization requests, shipping updates, returns, or general support, reach our team directly using the details below or the contact form.",
-      "Support Email: support@fenzo.store | Support Hours: Monday to Saturday, 10:00 AM to 6:00 PM IST.",
-      "Business Name: FENZO Store | Response Time: Within 24 business hours.",
+      "Support Email: support@fenzoo.store | Support Hours: Monday to Saturday, 10:00 AM to 6:00 PM IST.",
+      "Business Name: FENZOO Store | Response Time: Within 24 business hours.",
     ],
     isContact: true,
   },
@@ -226,11 +226,11 @@ export const mockPages: Record<string, StaticPage> = {
     eyebrow: "Legal",
     title: "Privacy Policy",
     paragraphs: [
-      "FENZO respects your privacy and is committed to protecting the personal information you share when browsing or placing an order on our website.",
+      "FENZOO respects your privacy and is committed to protecting the personal information you share when browsing or placing an order on our website.",
       "Information We Collect: When you browse or place an order, we collect only the details necessary to process and deliver your purchase, such as your name, shipping address, email address, phone number, and order items. Session cookies are used strictly to maintain your shopping cart across visits.",
-      "Payment Security: All checkout transactions and payment details are processed directly through encrypted, PCI-DSS compliant Shopify Checkout and authorized payment gateways (such as Razorpay, UPI, cards, and netbanking). FENZO does not store your credit card, debit card, CVV, or bank credentials on its servers.",
+      "Payment Security: All checkout transactions and payment details are processed directly through encrypted, PCI-DSS compliant Shopify Checkout and authorized payment gateways (such as Razorpay, UPI, cards, and netbanking). FENZOO does not store your credit card, debit card, CVV, or bank credentials on its servers.",
       "Data Sharing & Retention: Your contact and shipping details are shared solely with payment processors and fulfillment/courier partners required to complete your order. We never sell or rent customer data to third parties.",
-      "Your Rights: You may request access to, correction of, or deletion of your contact information at any time by writing to support@fenzo.store.",
+      "Your Rights: You may request access to, correction of, or deletion of your contact information at any time by writing to support@fenzoo.store.",
     ],
   },
   "terms-and-conditions": {
@@ -238,11 +238,11 @@ export const mockPages: Record<string, StaticPage> = {
     eyebrow: "Legal",
     title: "Terms & Conditions",
     paragraphs: [
-      "By accessing or purchasing from FENZO, you agree to comply with the following terms and conditions governing the use of our website and services.",
+      "By accessing or purchasing from FENZOO, you agree to comply with the following terms and conditions governing the use of our website and services.",
       "Products & Pricing: All products, variants, specifications, and prices displayed on our storefront are fetched directly from our store catalog. Prices are subject to applicable taxes and shipping charges, which are clearly displayed before you complete payment at checkout.",
       "Orders & Acceptance: Placing an order constitutes an offer to purchase. We reserve the right to verify order details, limit quantities, or cancel orders in the event of stock unavailability or pricing errors, with a full refund issued immediately if payment was captured.",
       "Custom Orders: For personalized or custom-loaded orders, production begins after order confirmation and any applicable design approval.",
-      "Intellectual Property & Liability: All storefront branding, imagery, and copy belong to FENZO or its licensors. To the fullest extent permitted by applicable law, our liability for any order is limited to the purchase amount paid for that order.",
+      "Intellectual Property & Liability: All storefront branding, imagery, and copy belong to FENZOO or its licensors. To the fullest extent permitted by applicable law, our liability for any order is limited to the purchase amount paid for that order.",
     ],
   },
   "shipping-policy": {
@@ -253,7 +253,7 @@ export const mockPages: Record<string, StaticPage> = {
       "Order Processing: Standard in-stock orders are processed and dispatched within 24 to 48 business hours (excluding Sundays and public holidays). Custom or personalized editions require 2 to 4 business days for preparation prior to dispatch.",
       "Estimated Delivery Timelines: Domestic orders typically arrive within 3 to 7 business days after dispatch. International deliveries generally arrive within 7 to 14 business days depending on customs clearance and local carrier transit.",
       "Shipping Charges & Tracking: Any applicable shipping fee is calculated and shown clearly during checkout before payment. Once shipped, you receive a tracking link via email to follow your parcel in real time.",
-      "Damaged or Delayed Shipments: If your package arrives damaged or is delayed beyond the estimated window, contact support@fenzo.store with your order number and photos so we can resolve it promptly.",
+      "Damaged or Delayed Shipments: If your package arrives damaged or is delayed beyond the estimated window, contact support@fenzoo.store with your order number and photos so we can resolve it promptly.",
     ],
   },
   "refund-policy": {
@@ -263,7 +263,7 @@ export const mockPages: Record<string, StaticPage> = {
     paragraphs: [
       "Order Cancellations: You may cancel an order free of charge within 12 hours of placing it, provided it has not yet been dispatched. Custom orders cannot be cancelled once production has started.",
       "Return & Replacement Eligibility: Items that arrive damaged, defective, or incorrect are eligible for a free replacement or full refund within 7 days of delivery. Returned products must be unused and in their original packaging with all accessories included.",
-      "How to Request a Return: Email support@fenzo.store within 7 days of delivery with your order ID, reason for return, and clear photos or a short video if the item is damaged or malfunctioning.",
+      "How to Request a Return: Email support@fenzoo.store within 7 days of delivery with your order ID, reason for return, and clear photos or a short video if the item is damaged or malfunctioning.",
       "Refund Timeline: Once your return or cancellation is approved and verified, refunds are initiated within 48 hours and credited back to your original payment method within 5 to 7 business days.",
     ],
   },
@@ -273,7 +273,7 @@ export const mockPages: Record<string, StaticPage> = {
     title: "24-Hour Express Dispatch & 30-Day Guarantee",
     paragraphs: [
       "Standard orders placed before 2:00 PM local time are processed for dispatch within 24 to 48 business hours with live shipment tracking.",
-      "Every electronic item includes a 30-day replacement guarantee against manufacturing defects. For assistance, email support@fenzo.store.",
+      "Every electronic item includes a 30-day replacement guarantee against manufacturing defects. For assistance, email support@fenzoo.store.",
     ],
   },
 };

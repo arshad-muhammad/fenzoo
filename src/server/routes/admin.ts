@@ -200,7 +200,7 @@ adminRouter.post("/products", requireAdminAccess, async (req, res) => {
   const input: CreateProductInput = {
     title: body.title.trim(),
     handle: body.handle?.trim(),
-    vendor: body.vendor?.trim() || "FENZO",
+    vendor: body.vendor?.trim() || "FENZOO",
     description: body.description.trim(),
     priceInr,
     compareAtPriceInr: body.compareAtPriceInr ? Number(body.compareAtPriceInr) : null,

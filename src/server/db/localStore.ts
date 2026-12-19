@@ -143,7 +143,7 @@ export function buildProductFromInput(input: CreateProductInput): Product {
     id: productId,
     handle: baseHandle,
     title: cleanTitle,
-    vendor: input.vendor.trim() || "FENZO",
+    vendor: input.vendor.trim() || "FENZOO",
     description: input.description.trim(),
     available: true,
     price: priceCents,

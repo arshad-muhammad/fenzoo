@@ -6,7 +6,7 @@ export function getSiteUrl(): string {
   const raw =
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.SITE_URL ||
-    "https://fenzo.store";
+    "https://fenzoo.store";
   return raw.trim().replace(/\/+$/, "");
 }
 

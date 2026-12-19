@@ -36,7 +36,7 @@ export function CrimsonBanner() {
     <section className="section-pad bg-[var(--color-bg)]">
       <div className="fenzo-container">
         <div
-          className="relative overflow-hidden p-[clamp(2.75rem,6vw,5rem)] rounded-[calc(var(--radius-card)*1.4)] bg-gradient-to-br from-white/92 to-[#f6efef]/85 backdrop-blur-[20px] border border-[var(--color-border)] shadow-[0_28px_64px_rgba(109,13,29,0.08)]"
+          className="relative overflow-hidden p-[clamp(2.75rem,6vw,5rem)] rounded-[calc(var(--radius-card)*1.4)] bg-gradient-to-br from-white/92 to-[#f6eff4]/85 backdrop-blur-[20px] border border-[var(--color-border)] shadow-[0_28px_64px_rgba(74,17,65,0.08)]"
           data-scroll-enter
         >
           <div className="crimson-banner__kinetic" aria-hidden="true">

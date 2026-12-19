@@ -180,7 +180,7 @@ export function CollectionGridClient({
                 <option
                   key={option.value}
                   value={option.value}
-                  className="bg-[#3a060d] text-white"
+                  className="bg-[#2e0a29] text-white"
                 >
                   {option.label}
                 </option>

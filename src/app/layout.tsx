@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     template: `%s | ${themeSettings.brandName}`,
   },
   description:
-    "Shop magnetic NFC vinyl speakers and warm LED projection lamps at FENZO. Fast dispatch, secure checkout, and worldwide delivery.",
+    "Shop magnetic NFC vinyl speakers and warm LED projection lamps at FENZOO. Fast dispatch, secure checkout, and worldwide delivery.",
   keywords: [
-    "FENZO",
+    "FENZOO",
     "NFC vinyl speaker",
     "fridge magnet vinyl speaker",
     "personalized music magnet",
@@ -78,11 +78,11 @@ export const metadata: Metadata = {
     siteName: themeSettings.brandName,
     title: `${themeSettings.brandName} | Vinyl Speaker & Projection Lamp Store`,
     description:
-      "Shop magnetic NFC vinyl speakers and warm LED projection lamps at FENZO.",
+      "Shop magnetic NFC vinyl speakers and warm LED projection lamps at FENZOO.",
     images: [
       {
         url: "/images/hero-vinyl-speaker-v2.jpg",
-        alt: "FENZO Magnetic NFC Vinyl Speaker",
+        alt: "FENZOO Magnetic NFC Vinyl Speaker",
       },
     ],
   },
@@ -90,7 +90,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${themeSettings.brandName} | Vinyl Speaker & Projection Lamp Store`,
     description:
-      "Shop magnetic NFC vinyl speakers and warm LED projection lamps at FENZO.",
+      "Shop magnetic NFC vinyl speakers and warm LED projection lamps at FENZOO.",
     images: ["/images/hero-vinyl-speaker-v2.jpg"],
   },
 };

@@ -108,7 +108,7 @@ function ProductShowcaseRow({
       >
         <Link
           href={`/products/${product.handle}`}
-          className="group relative block aspect-square rounded-[24px] overflow-hidden border border-white/18 bg-[#3d070f] shadow-[0_24px_56px_rgba(24,3,7,0.34)]"
+          className="group relative block aspect-square rounded-[24px] overflow-hidden border border-white/18 bg-[#2e0a29] shadow-[0_24px_56px_rgba(22,4,20,0.34)]"
           aria-label={product.title}
         >
           {activeImage?.url ? (
@@ -135,7 +135,7 @@ function ProductShowcaseRow({
                   onClick={() => setActiveMediaIdx(idx)}
                   aria-label={`View image ${idx + 1} of ${product.title}`}
                   aria-pressed={selected}
-                  className={`relative w-14 h-14 rounded-[12px] overflow-hidden border transition-all cursor-pointer p-0 bg-[#3d070f] ${
+                  className={`relative w-14 h-14 rounded-[12px] overflow-hidden border transition-all cursor-pointer p-0 bg-[#2e0a29] ${
                     selected
                       ? "border-white ring-2 ring-white/45 scale-[1.03]"
                       : "border-white/20 opacity-70 hover:opacity-100"
@@ -287,7 +287,7 @@ export function NewCollectionSection({
       className="py-[clamp(4.5rem,8vw,7rem)]"
       style={{
         background:
-          "linear-gradient(180deg, #4e0812 0%, #5c0e18 50%, #460710 100%)",
+          "linear-gradient(180deg, #3b0d34 0%, #4a1141 50%, #360c31 100%)",
       }}
     >
       <div className="fenzo-container grid gap-[clamp(3.5rem,6vw,5.5rem)]">

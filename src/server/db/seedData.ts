@@ -133,7 +133,7 @@ export const seedCollections: Collection[] = [
       "Our two signature tactile objects: the Rotating NFC Vinyl Speaker and the Christmas Tree Projection Lamp.",
     featuredImage: {
       url: "/images/card-vinyl-speaker-v2.jpg",
-      altText: "All FENZO Products",
+      altText: "All FENZOO Products",
     },
     productHandles: seedProducts.map((p) => p.handle),
   },
@@ -190,10 +190,10 @@ export const seedArticles: Article[] = [
 export const seedPages: StaticPage[] = [
   {
     slug: "about",
-    eyebrow: "FENZO Drops",
+    eyebrow: "FENZOO Drops",
     title: "Tactile audio & warm festive lighting.",
     paragraphs: [
-      "FENZO curates viral, gift-ready desk and home gadgets designed to feel playful, physical, and memorable.",
+      "FENZOO curates viral, gift-ready desk and home gadgets designed to feel playful, physical, and memorable.",
       "Our two signature releases, the Rotating NFC Fridge Magnet Vinyl Speaker and the Flexible Christmas Tree Projection Lamp, ship with fast dispatch.",
     ],
   },

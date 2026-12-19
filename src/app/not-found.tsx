@@ -36,7 +36,7 @@ export default function NotFound() {
         <Link
           href="/"
           className="inline-flex items-center group"
-          aria-label="Return to FENZO home"
+          aria-label="Return to FENZOO home"
         >
           <BrandLogo variant="lockup" size="sm" />
         </Link>
@@ -79,11 +79,11 @@ export default function NotFound() {
             }}
           />
 
-          {/* FENZO Ghost Mascot Centered Over the 0 */}
+          {/* FENZOO Ghost Mascot Centered Over the 0 */}
           <div className="pointer-events-none absolute left-1/2 bottom-[2%] -translate-x-[55%] z-10 w-[clamp(13.2rem,32vw,23.5rem)]">
             <Image
               src="/images/not-found-ghost.png"
-              alt="Lost FENZO ghost mascot holding a shopping bag and scratching its head"
+              alt="Lost FENZOO ghost mascot holding a shopping bag and scratching its head"
               width={849}
               height={807}
               priority

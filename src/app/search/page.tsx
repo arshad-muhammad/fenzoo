@@ -6,7 +6,7 @@ import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Search",
-  description: "Search FENZO vinyl speakers, projection lamps, and journal guides.",
+  description: "Search FENZOO vinyl speakers, projection lamps, and journal guides.",
   path: "/search",
   noIndex: true,
 });
